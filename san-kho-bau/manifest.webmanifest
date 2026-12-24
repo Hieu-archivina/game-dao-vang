@@ -1,0 +1,16 @@
+{
+ "name": "Săn kho báu",
+ "short_name": "Săn kho báu",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "background_color": "#1583b5",
+ "theme_color": "#58b5ee",
+ "icons": [
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

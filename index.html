@@ -112,7 +112,7 @@ let mode='menu', g=null, shown=0, pops=[], bits=[], shake=0, clock=0, crank=0, t
 const hook={s:'swing',ph:0,a:0,len:REST,it:null};
 let muted=false,best=0,save=null,sea=false;
 const store={get(k){try{return JSON.parse(localStorage.getItem('daovang.'+k))}catch{return null}},set(k,v){try{localStorage.setItem('daovang.'+k,JSON.stringify(v))}catch{}}};
-muted=!!store.get('muted');sea=!!store.get('sea');best=store.get(sea?'bestSea':'best')||0;save=store.get(sea?'saveSea':'save');
+muted=!!store.get('muted');sea=false;best=store.get(sea?'bestSea':'best')||0;save=store.get(sea?'saveSea':'save');
 
 /* ---------- Âm thanh ---------- */
 let ac=null;
@@ -528,7 +528,7 @@ const faces=[];
 function menu(){
  mode='menu';g={sea,level:1,money:0,dyn:0,buff:{},goal:650,time:60,items:build(1)};g.items.forEach(place);resetHook();
  const on=save&&(save.level>1||save.money>0);
- card(`<div id="world" role="group" aria-label="Chọn trò chơi"><button data-v="0" aria-pressed="${!sea}">Mỏ vàng</button><button data-v="1" aria-pressed="${sea}">Biển khơi</button></div><h1>${sea?'Săn kho báu':'Đào vàng'}</h1><p>${sea?'Kéo ngang để lái thuyền, chạm để thả móc. Tránh sứa, cá voi và cướp biển.':'Chạm màn hình để thả móc. Kéo đủ tiền trước khi hết giờ.'}${best?` Kỷ lục: $${best}`:''}</p><div id="who" ${sea?'hidden':''} role="group" aria-label="Chọn người quay tời">${FAM.map((p,i)=>`<button data-w="${i}" aria-pressed="${i===who}"><img src="${faces[i+(sea?4:0)]=faces[i+(sea?4:0)]||snap([i])}" alt="">${p.name}</button>`).join('')}</div>`,[...(on?[[`Chơi tiếp màn ${save.level}`,()=>begin(save.level,save.money,save.dyn,save.buff||{}),1]]:[]),[on?'Chơi mới':'Chơi',()=>begin(1,0,0),!on]],'start')}
+ card(`<h1>${sea?'Săn kho báu':'Đào vàng'}</h1><p>${sea?'Kéo ngang để lái thuyền, chạm để thả móc. Tránh sứa, cá voi và cướp biển.':'Chạm màn hình để thả móc. Kéo đủ tiền trước khi hết giờ.'}${best?` Kỷ lục: $${best}`:''}</p><div id="who" ${sea?'hidden':''} role="group" aria-label="Chọn người quay tời">${FAM.map((p,i)=>`<button data-w="${i}" aria-pressed="${i===who}"><img src="${faces[i+(sea?4:0)]=faces[i+(sea?4:0)]||snap([i])}" alt="">${p.name}</button>`).join('')}</div>`,[...(on?[[`Chơi tiếp màn ${save.level}`,()=>begin(save.level,save.money,save.dyn,save.buff||{}),1]]:[]),[on?'Chơi mới':'Chơi',()=>begin(1,0,0),!on]],'start')}
 
 /* ---------- Giao diện ---------- */
 $('card').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){wake();setWorld(b.dataset.v==='1')}});
@@ -575,7 +575,7 @@ function frame(now){
 
 $('boomImg').src=icon('dyn');$('gunImg').src=icon('gun');layout();
 function start(d){
- if(d&&d.g&&d.g.items){sea=!!d.g.sea;g=null;layout();best=store.get(sk('best'))||0;g=d.g;save=d.save||save;shown=g.money;g.items.forEach(place);mode='play';pause()}else menu();
+ if(d&&d.g&&d.g.items&&!!d.g.sea===sea){g=null;layout();best=store.get(sk('best'))||0;g=d.g;save=d.save||save;shown=g.money;g.items.forEach(place);mode='play';pause()}else menu();
  requestAnimationFrame(frame)}
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>mode==='play'||mode==='pause'?{g,save}:{});

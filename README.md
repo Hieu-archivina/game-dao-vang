@@ -1,3 +1,6 @@
-# Đào vàng
+# Đào vàng và Săn kho báu
 
-Game đào vàng chạy trên trình duyệt iPhone, iPad và máy tính. Mở trang rồi chạm màn hình để thả móc.
+Hai game chạy trên trình duyệt iPhone, iPad và máy tính.
+
+- Đào vàng: https://hieu-archivina.github.io/game-dao-vang/
+- Săn kho báu: https://hieu-archivina.github.io/game-dao-vang/san-kho-bau/
