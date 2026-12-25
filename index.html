@@ -114,11 +114,22 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .low #card:has(#hd){padding-top:7px;padding-bottom:10px}.low #card:has(#hd) .go{min-height:44px;padding-top:4px;padding-bottom:4px;margin-top:6px}
 @media(max-height:380px){.low #card:has(#hd) h2{display:none}}
 .nar .tabs button{font-size:14px}.nar #hd th{white-space:normal}
+.way{display:flex;gap:6px;justify-content:center;margin:8px 0 2px}.way i{font-style:normal;font-weight:800;font-size:16px;min-width:34px;height:34px;padding:0 8px;border-radius:17px;display:grid;place-items:center;background:#f4d68c;color:#8a5a1c;border:2px solid #d5a648}
+.way .ok{background:#5c9a35;border-color:#3f7421;color:#fff}.way .now{background:var(--red);border-color:#7f1c0c;color:#fff;box-shadow:0 0 0 3px #ffd75e}
+#lv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}#lv button{background:#fff6db;border:2px solid #e2b95c;border-radius:14px;padding:7px 8px;font-size:14px;line-height:1.25}#lv b{display:block;font-size:20px;font-weight:800;color:#a3330f}#lv .go{border-color:var(--red);background:#ffd75e}
+#sum{width:100%;border-collapse:collapse;margin-top:8px;text-align:left;font-size:18px}#sum td{padding:4px 10px;border-bottom:1.5px solid #e2b95c}#sum td+td{text-align:right;font-weight:800;color:#2f7a1f}#sum tr:last-child td{font-size:23px;font-weight:800;border:0}
+.scene{display:flex;align-items:flex-end;gap:14px;border-radius:14px 14px 0 0;padding:8px 16px 0;background:linear-gradient(var(--a),var(--b) 62%,var(--c) 62%);border-bottom:10px solid #8a4d17}
+.scene img{height:124px;flex:none;margin-bottom:-2px}.scene div{flex:1;align-self:center;position:relative;background:#fff;border-radius:14px;padding:8px 14px;text-align:left;font-size:16px;line-height:1.3;color:#3a2210}
+.scene div::before{content:"";position:absolute;left:-11px;bottom:16px;border:7px solid transparent;border-right-color:#fff;border-left:0;border-width:7px 12px 7px 0}
+#shop.few{margin-top:0;background:#c98a45;border-radius:0 0 14px 14px;padding:10px 8px}.nar .scene img{height:92px}.low .scene img{height:78px}.low .scene{padding-top:4px}.low .scene div{font-size:14.5px;padding:5px 12px}.low #shop.few{padding:7px 6px;margin-top:0}
+.low #lv{grid-template-columns:repeat(4,1fr)}.low .way i{height:28px;min-width:28px}.low #sum{font-size:16px;margin-top:4px}.low #sum td{padding:2px 10px}
+.low #card:has(.scene) h2{display:none}.low #card:has(.scene){padding-top:6px}.low #card:has(.scene) .row{margin-top:7px}.low #card:has(.scene) .go{min-height:44px;padding:4px}.low .scene{margin-top:4px;border-bottom-width:6px}.low .scene img{height:66px}
+#opts.two{grid-template-columns:1fr 1fr}
 .tv .steer{display:none}
 .tv #card button:focus{outline:6px solid #1f6fd6;outline-offset:2px}
 </style>
 <script>
-(()=>{const B='2512-2310';fetch('ban.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():B).then(v=>{v=v.trim();if(v&&v!==B&&v.length<20&&sessionStorage.getItem('daovang.ban')!==v){sessionStorage.setItem('daovang.ban',v);location.replace(location.pathname+'?v='+encodeURIComponent(v))}}).catch(()=>{})})();
+(()=>{const B='2612-0015';fetch('ban.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():B).then(v=>{v=v.trim();if(v&&v!==B&&v.length<20&&sessionStorage.getItem('daovang.ban')!==v){sessionStorage.setItem('daovang.ban',v);location.replace(location.pathname+'?v='+encodeURIComponent(v))}}).catch(()=>{})})();
 </script>
 </head>
 <body>
@@ -424,12 +435,18 @@ Object.assign(KIND,{
  btl:{r:24,v:0,k:.6}, boo:{r:23,v:5,k:.5}, anc:{r:40,v:15,k:.15}, min:{r:27,v:2,k:.8},
  jel:{r:25,v:0,k:1,bad:1}, wha:{r:58,v:0,k:1,bad:1}
 });
-const SEA_GOODS=[GOODS[0],GOODS[1],
+const SEA_GOODS=[{id:'dyn',name:'Bó thuốc nổ',tip:'3 quả, phá vật đang kéo',base:110,n:3},GOODS[1],
  {id:'luck',name:'Cỏ may mắn',tip:'Chai thư giá trị hơn',base:50},
  {id:'vac',name:'Máy hút',tip:'Hút 4 món quý nhất',base:230},
  {id:'can',name:'Pháo dọn đường',tip:'Dọn vật cản, dọa kẻ địch',base:110},
  {id:'net',name:'Lưới cá',tip:'Cá bán giá gấp đôi',base:90},
- {id:'glove',name:'Găng cao su',tip:'Không bị sứa giật',base:70}];
+ {id:'glove',name:'Găng cao su',tip:'Không bị sứa giật',base:70},
+ {id:'arm',name:'Giáp thuyền',tip:'Chặn cướp, ma, đòn trùm; lái chậm hơn',base:120},
+ {id:'rac',name:'Máy đua',tip:'Lái thuyền nhanh gấp rưỡi',base:60},
+ {id:'cog',name:'Bánh răng chậm',tip:'Móc đung đưa chậm, dễ ngắm',base:80},
+ {id:'clk',name:'Đồng hồ',tip:'Thêm 15 giây màn sau',base:140},
+ {id:'bai',name:'Mồi câu',tip:'Thêm 3 con cá lớn',base:100},
+ {id:'crw',name:'Vương miện ngọc',tip:'Thưởng chuỗi ngọc nhiều hơn',base:80}];
 const goods=()=>sea?SEA_GOODS:egg?EGG_GOODS:GOODS, isMine=k=>k==='tnt'||k==='min'||k==='rot', sk=k=>sea?k+'Sea'+(cfg.ng===1?'2':''):egg?k+'Egg':k;
 const HULL=()=>duo?100:150;
 const nap=()=>{best=store.get(sk('best'))||0;save=store.get(sk('save'))};
@@ -621,7 +638,7 @@ function ink(x,y){g.ink.push({x,y,t:4.5});say('Phun mực!',x,y-40,'#3a1450');to
 function bump(it,down){ // móc (hoặc đồ đang kéo) chạm kẻ địch; trả về true nếu có tác dụng
  const n=g.level,it2=hook.it,big=['wha','sha','wal','ske'].includes(it.k);
  if(it.k==='jel'){if(buffs().glove)return false;zap(it);return true}
- if(it.k==='gho'){if(down||it.al<.45)return false;it.cd=5;const v=Math.min(cash(),20+n*8);if(!v)return false;addCash(-v);say('Ma trộm $'+v,it.x,it.y-40);sfx.dull();sync();return true}
+ if(it.k==='gho'){if(down||it.al<.45||buffs().arm)return false;it.cd=5;const v=Math.min(cash(),20+n*8);if(!v)return false;addCash(-v);say('Ma trộm $'+v,it.x,it.y-40);sfx.dull();sync();return true}
  if(it.k==='squ'){it.cd=6;ink(it.x,it.y);if(down)hook.s='up';return true}
  if(down){hook.s='up';it.cd=1.5;
   if(it.k==='ske'&&it.loot){const o={k:it.loot,x:it.x,y:it.y,nx:.5,ny:.5};it.loot=0;it.cd=5;g.items.push(o);hook.it=o;sfx.grab();say('Lấy lại được!',it.x,it.y-46,'#1f8a24')}
@@ -640,7 +657,7 @@ function bossStep(dt){const b=g.boss;if(!b)return;b.inv-=dt;b.t+=dt;const lim=Ma
  b.y=gy+(H-ins.b-gy)*(.46+.13*Math.sin(b.t*.8));
  if((b.at-=dt)<=0){b.at=rnd(3.4,5.4)/foeMul();g.shots.push({x:b.x,y:b.y-KIND[b.k].r*.7,z:zone});tone(320,.25,'triangle',.12,0,640)}}
 function shotStep(dt){for(const s of g.shots){s.y-=175*dt;if(s.y>top_+4)continue;s.dead=1;burst(s.x,top_,14,['#fff','#bfeaf7'],170);
-  each(()=>{if(Math.abs(s.x-HX())<HULL()+6){const v=Math.min(cash(),30+g.level*8);addCash(-v);hook.stun=Math.max(hook.stun||0,.9);shake=.6;sfx.dull();say('Trúng đòn! -$'+v,HX(),top_-120);sync()}})}
+  each(()=>{if(Math.abs(s.x-HX())<HULL()+6){if(buffs().arm)return say('Giáp chặn đòn!',HX(),top_-120,'#1f8a24');const v=Math.min(cash(),30+g.level*8);addCash(-v);hook.stun=Math.max(hook.stun||0,.9);shake=.6;sfx.dull();say('Trúng đòn! -$'+v,HX(),top_-120);sync()}})}
  g.shots=g.shots.filter(s=>!s.dead)}
 function foeStep(dt){for(const it of g.items){if(it.cd>0)it.cd-=dt;
   if(it.fl>0){it.fl-=dt;it.cd=Math.max(it.cd||0,.1);it.x+=it.d*it.sp*5*dt;if(Math.abs(it.x-W/2)>W/2+300)it.x=W/2+Math.sign(it.x-W/2)*(W/2+300);if(it.fl<=0)it.d=-Math.sign(it.x-W/2)||1;continue}
@@ -661,10 +678,10 @@ function seaWorld(dt){
  const p=g.pir;if(!p){if(g.level>1&&!g.boss&&(g.pt-=dt)<=0){const side=pick([-1,1]),x=W/2+side*(W/2+70);as(duo&&side>0?1:0,()=>{g.pir={side,x,sp:Math.max(12,((x-HX())*side-HULL()-48)/8)}});sfx.warn();say('Cướp biển tới!',W/2+side*W*.3,top_-128);sync()}}
  else if(p.away){p.x+=p.side*170*dt;if(Math.abs(p.x-W/2)>W/2+90){g.pir=null;g.pt=rnd(12,20);sync()}}
  else as(duo&&p.side>0?1:0,()=>{const edge=HX()+p.side*(HULL()+48);p.x-=p.side*p.sp*dt;
-  if((p.x-edge)*p.side<=0){p.away=1;p.loot=Math.min(cash(),40+g.level*20);addCash(-p.loot);sfx.dull();sync()}})}
+  if((p.x-edge)*p.side<=0){p.away=1;if(buffs().arm){p.loot=0;say('Giáp chặn cướp!',HX(),top_-120,'#1f8a24');return sync()}p.loot=Math.min(cash(),40+g.level*20);addCash(-p.loot);sfx.dull();sync()}})}
 function seaStep(dt){
  if(hook.s==='swing'){if(me.auto){if(!boat.key)boat.key=me.i?-1:1;const x=boat.x;boat.x+=boat.key*110*dt;clampBoat();if((boat.x-x)*boat.key<=0||(me.i?boat.x<HULL()*.6&&boat.key<0:boat.x>-HULL()*.6&&boat.key>0))boat.key=-boat.key}
-  else if(boat.key)boat.x+=boat.key*260*dt}
+  else if(boat.key)boat.x+=boat.key*260*(buffs().rac?1.5:1)*(buffs().arm?.7:1)*dt}
  clampBoat();
  if(hook.s==='up'&&!(hook.stun>0)){
   const l=hook.len+(hook.it?KIND[hook.it.k].r*.7:0),x=HX()+Math.sin(hook.a)*l,y=HY()+Math.cos(hook.a)*l;
@@ -686,6 +703,26 @@ function boatsScene(t){
  surface(t);
  each(()=>{if(!(hook.stun>0))return;const[x,y]=tipAt();cx.strokeStyle='#fff59a';cx.lineWidth=3;for(let i=0;i<5;i++){const a=i*TAU/5+Math.floor(t*14);cx.beginPath();cx.moveTo(x+Math.cos(a)*14,y+Math.sin(a)*14);cx.lineTo(x+Math.cos(a+.3)*24,y+Math.sin(a+.3)*24);cx.lineTo(x+Math.cos(a)*36,y+Math.sin(a)*36);cx.stroke()}})}
 
+// đồ nghề thêm ở cửa hàng biển
+Object.assign(DRAW,{
+ arm(c,r){c.lineWidth=2.4;c.lineJoin='round';const L='#1f2a36',p=()=>{c.beginPath();c.moveTo(0,-r);c.quadraticCurveTo(r*.5,-r*.7,r*.85,-r*.7);c.quadraticCurveTo(r*.9,r*.45,0,r);c.quadraticCurveTo(-r*.9,r*.45,-r*.85,-r*.7);c.quadraticCurveTo(-r*.5,-r*.7,0,-r);c.closePath()};p();c.fillStyle='#8fa3b8';c.fill();c.save();c.clip();c.fillStyle='#6b7f95';c.fillRect(0,-r,r,r*2);c.restore();p();c.strokeStyle=L;c.stroke();c.lineCap='round';c.lineWidth=r*.16;c.strokeStyle='#ffd75e';c.beginPath();c.moveTo(0,-r*.35);c.lineTo(0,r*.45);c.moveTo(-r*.25,-r*.12);c.lineTo(r*.25,-r*.12);c.moveTo(-r*.38,r*.1);c.quadraticCurveTo(-r*.3,r*.45,0,r*.45);c.quadraticCurveTo(r*.3,r*.45,r*.38,r*.1);c.stroke()},
+ rac(c,r){c.lineWidth=2.4;c.lineJoin='round';const L='#4a1208';poly(c,[[-r*1.05,r*.05],[r*1.1,-r*.15],[r*.6,r*.6],[-r*.85,r*.6]],'#e23b2a',L);poly(c,[[-r*.9,r*.22],[r*.85,r*.08],[r*.76,r*.24],[-r*.88,r*.36]],'#fff');poly(c,[[-r*.25,-r*.02],[r*.05,-r*.55],[r*.4,-r*.08]],'#bfe6f7',L);poly(c,[[-r*.75,-r*.95],[-r*.1,-r*.95],[-r*.4,-r*.5],[-r*.1,-r*.5],[-r*.75,r*.1],[-r*.58,-r*.38],[-r*.9,-r*.38]],'#ffcf33',L)},
+ cog(c,r){const L='#2c3138',p=[];for(let i=0;i<32;i++){const a=i/32*TAU,q=i%4<2?r:r*.76;p.push([Math.cos(a)*q,Math.sin(a)*q])}c.lineWidth=2.4;c.lineJoin='round';poly(c,p,'#aeb8c4',L);disc(c,0,0,r*.52,r*.52,'#7f8b99',L);disc(c,0,0,r*.2,r*.2,'#ffe9b0',L)},
+ clk(c,r){const L='#5a2c10';c.lineWidth=2.6;c.lineCap='round';for(const s of[-1,1]){disc(c,s*r*.55,-r*.8,r*.26,r*.2,'#ffcf33',L,s*.6);c.beginPath();c.moveTo(s*r*.5,r*.7);c.lineTo(s*r*.72,r);c.strokeStyle=L;c.stroke()}disc(c,0,r*.05,r*.86,r*.86,'#e2572f',L);disc(c,0,r*.05,r*.64,r*.64,'#fffaf0',L);c.beginPath();c.moveTo(0,-r*.38);c.lineTo(0,r*.05);c.lineTo(r*.32,r*.2);c.lineWidth=r*.12;c.strokeStyle=L;c.stroke()},
+ bai(c,r){c.lineCap='round';const p=()=>{c.beginPath();c.moveTo(r*.25,-r);c.lineTo(r*.25,r*.25);c.arc(-r*.15,r*.25,r*.4,0,Math.PI);c.lineTo(-r*.55,-r*.05)};p();c.lineWidth=r*.24;c.strokeStyle='#26282d';c.stroke();p();c.lineWidth=r*.12;c.strokeStyle='#d5dbe3';c.stroke();const w=()=>{c.beginPath();c.moveTo(-r*.8,-r*.1);c.quadraticCurveTo(-r*.5,-r*.65,-r*.3,-r*.05);c.quadraticCurveTo(-r*.05,r*.75,r*.3,r*.5);c.quadraticCurveTo(r*.65,r*.2,r*.85,r*.62)};w();c.lineWidth=r*.36;c.strokeStyle='#7a2238';c.stroke();w();c.lineWidth=r*.24;c.strokeStyle='#f08a9b';c.stroke()},
+ crw(c,r){DRAW.cro(c,r);DRAW.gmr(c,r*.27)}
+});
+/* ---------- Cửa hàng biển: mỗi lần bày 4 món, mỗi vùng một người bán ---------- */
+const HINTS={1:'Kéo liền các viên ngọc cùng màu để được thưởng chuỗi. Tránh sứa.',2:'Màn sau có cá voi. Đồ đang kéo mà chạm nó là mất.',3:'Màn sau có mìn. Chạm vào là đồ ở gần nổ theo.',4:'Màn sau đủ ba màu ngọc. Giữ được chuỗi thì vương miện rất đáng tiền.'};
+const THANKS=['Chọn khéo đấy!','Món này đi biển là hợp nhất.','Chúc cả thuyền đầy ắp kho báu!','Dùng tốt thì lần sau ghé lại nhé.'];
+const hintFor=n=>isBoss(n)?`Màn sau gặp ${ZONES[zoneOf(n)].bossName}. Tăng lực thì móc trúng đau gấp đôi, pháo trừ 3 máu.`:HINTS[n]||TIP[zoneOf(n)];
+const stock4=()=>goods().map((p,i)=>i).filter(i=>!save.buff[goods()[i].id]).sort(()=>Math.random()-.5).slice(0,4).sort((a,b)=>a-b);
+const way=n=>`<div class="way" aria-label="Màn ${(n-1)%PER+1} trên ${PER} của vùng">${Array.from({length:PER},(_,i)=>{const k=(n-1)%PER;return`<i class="${i<k?'ok':i===k?'now':''}">${i<k?'✓':i===PER-1?'Trùm':i+1}</i>`}).join('')}</div>`;
+const MULT=[1,2,3,4],START_DYN=[10,3,1,1];
+function pickDiff(){mode='ready';
+ card(`<h2>Chọn độ khó</h2><div id="lv">${DIFF.map((t,i)=>`<button data-d="${i}" class="${i===cfg.diff?'go':''}"><b>${t}</b>Mục tiêu ${i?'cao hơn '+Math.round(DMUL[i]*100-100)+'%':'cơ bản'}<br>${START_DYN[i]} thuốc nổ, điểm cuối ×${MULT[i]}</button>`).join('')}</div>`,[['Quay lại',menu]],'wide')}
+function tally(end){mode='lost';const m=MULT[g.diff||0],sc=g.money*m,again=['Chơi mới',pickDiff,!end],home=['Về màn hình đầu',menu];
+ card(`<h2>${end?'Hoàn thành hành trình!':'Tổng kết chuyến đi'}</h2><img class="fam" src="${crewPic(end?{cheer:1}:{})}" alt=""><table id="sum"><tr><td>Tiền kiếm được</td><td>$${g.money}</td></tr><tr><td>Hệ số mức ${DIFF[g.diff||0]}</td><td>×${m}</td></tr><tr><td>Điểm cuối</td><td>${sc}</td></tr></table><p>${sc>=best?'Kỷ lục mới!':'Kỷ lục: '+best}</p>`,end?[['Đi tiếp vòng nữa',end,1],home]:[again,home])}
 /* ---------- Tạo màn biển ---------- */
 /* ---------- Bàn xếp tay vùng Bahamas: 5 màn, mỗi màn 3 kiểu ----------
    Mỗi vật: loại, ngang %, sâu %. A B C là ba màu ngọc, mỗi lần chơi tráo màu. Kẻ địch xếp cùng danh sách. */
@@ -750,6 +787,7 @@ function seaBuild(n){
  want.sort((a,b)=>KIND[b].r-KIND[a].r).forEach(put1);
  // chưa đủ của để qua màn thì thả thêm; hết chỗ thì đổi vật rẻ lấy vật quý
  for(let i=0;i<60&&sum(out)<need;i++)if(!put1(pick(n>2||vs()?Z.fill:['fs3','cro','fs2']))){const j=out.findIndex(o=>!KIND[o.k].bad&&KIND[o.k].v<=100&&o.k!=='btl');if(j<0)break;out.splice(j,1)}
+ if(g&&g.buff&&g.buff.bai)for(let i=0;i<3;i++)put1('fs3');
  return out}
 
 /* ---------- Đấu hai đội ---------- */
@@ -838,20 +876,23 @@ function build(n){
 function resetHook(){for(const p of pl)Object.assign(p.hook,{s:'swing',len:REST,it:null,stun:0})}
 function begin(level,money,dyn,buff={},diff=0){
  duo=sea&&cfg.ng===1?1:0;if(sea)setZone(zoneOf(level));newPlayers();
- g={sea,egg,two:duo,diff,pt:rnd(8,15),level,money,dyn,buff,goal:0,time:LEVEL_TIME,items:[],ink:[],shots:[],boss:null,startMoney:money,startDyn:dyn};g.goal=goalFor(level);
+ g={sea,egg,two:duo,diff,pt:rnd(8,15),level,money,dyn,buff,goal:0,time:LEVEL_TIME+(buff.clk?15:0),items:[],ink:[],shots:[],boss:null,startMoney:money,startDyn:dyn};g.goal=goalFor(level);
  g.items=build(level);g.items.forEach(place);shown=money;pops=[];bits=[];resetHook();
  save={level,money,dyn,buff:{...buff},diff};store.set(sk('save'),save);
  const Z=ZONES[zone],boss=sea&&isBoss(level);
  if(boss){const hp=5+Math.min(4,level/PER|0)+diff+(duo?3:0);g.time+=15;g.boss={k:Z.boss,name:Z.bossName,x:W/2,y:H/2,d:pick([-1,1]),sp:62+diff*14,hp,max:hp,inv:0,t:0,at:3,win:Math.round((goalFor(level)-goalFor(level-1))*.8/10)*10}}
- mode='ready';card(`<h2>${boss?'Trùm: '+Z.bossName:sea?`Màn ${level}: ${Z.name}`:'Màn '+level}</h2>${boss?`<img class="boss" src="${icon(Z.boss)}" alt="">`:''}<p>${boss?`Thả móc trúng trùm ${g.boss.hp} lần, tránh đòn bắn lên thuyền và kiếm đủ`:'Mục tiêu cần đạt'}</p><p class="big">$${g.goal}</p><p>Đang có $${money}, thời gian ${g.time} giây${sea&&diff?`, mức ${DIFF[diff]}`:''}</p>${sea&&!boss?`<p>${duo&&level%PER===1?duoHelp():TIP[zone]}</p>`:''}`,[['Bắt đầu',play,1]])}
+ mode='ready';
+ if(sea)return card(`<h2>${boss?'Trùm: '+Z.bossName:'Mục tiêu tiếp theo'}</h2>${boss?`<img class="boss" src="${icon(Z.boss)}" alt="">`:''}<p class="big">$${g.goal}</p><p><b>${Z.name}</b>, màn ${level}. Đang có $${money}, ${g.time} giây${diff?`, mức ${DIFF[diff]}`:''}</p>${way(level)}<p>${boss?`Thả móc trúng trùm ${g.boss.hp} lần, tránh đòn bắn lên thuyền và kiếm đủ tiền.`:duo&&level%PER===1?duoHelp():hintFor(level).replace('Màn sau','Màn này')}</p>`,[['Bắt đầu',play,1]]);
+ card(`<h2>${boss?'Trùm: '+Z.bossName:sea?`Màn ${level}: ${Z.name}`:'Màn '+level}</h2>${boss?`<img class="boss" src="${icon(Z.boss)}" alt="">`:''}<p>${boss?`Thả móc trúng trùm ${g.boss.hp} lần, tránh đòn bắn lên thuyền và kiếm đủ`:'Mục tiêu cần đạt'}</p><p class="big">$${g.goal}</p><p>Đang có $${money}, thời gian ${g.time} giây${sea&&diff?`, mức ${DIFF[diff]}`:''}</p>${sea&&!boss?`<p>${duo&&level%PER===1?duoHelp():TIP[zone]}</p>`:''}`,[['Bắt đầu',play,1]])}
 // chơi mới theo số người, vùng biển, độ khó đã chọn
-function newGame(){if(!sea)return begin(1,0,0);if(cfg.ng===2)return beginVs();duo=cfg.ng;const n=cfg.zone*PER+1;begin(n,n>1?goalFor(n-1,cfg.diff):0,n>1?2:0,{},cfg.diff)}
+function newGame(){if(!sea)return begin(1,0,0);if(cfg.ng===2)return beginVs();pickDiff()}
+function startSea(){duo=cfg.ng;const n=cfg.zone*PER+1;begin(n,n>1?goalFor(n-1,cfg.diff):0,START_DYN[cfg.diff],{},cfg.diff)}
 function play(){mode='play';card();last=0}
 
 /* ---------- Luật chơi ---------- */
 function gain(it){
  let v=KIND[it.k].v,b=buffs(),msg='',ex='';
- if((sea||egg)&&!it.vac){if((egg?EGGS:GEMS).includes(it.k)){const q=me.combo;me.combo=q&&q.k===it.k?{k:it.k,n:q.n+1}:{k:it.k,n:1};if(me.combo.n>1){const e=(egg?50:100)*(me.combo.n-1);v+=e;ex=`Chuỗi ${me.combo.n} ${egg?'trứng':'ngọc'}! `}}else me.combo=null}
+ if((sea||egg)&&!it.vac){if((egg?EGGS:GEMS).includes(it.k)){const q=me.combo;me.combo=q&&q.k===it.k?{k:it.k,n:q.n+1}:{k:it.k,n:1};if(me.combo.n>1){const e=(egg?50:b.crw?130:100)*(me.combo.n-1);v+=e;ex=`Chuỗi ${me.combo.n} ${egg?'trứng':'ngọc'}! `}}else me.combo=null}
  if(/^rk?[12]$/.test(it.k)&&b.book)v*=4;
  if(egg){if(/^(eg|eG|chg)$/.test(it.k)&&b.son)v+=300;if(/^(e[a-z]|eG|chg)$/.test(it.k))g.got=(g.got||0)+1}
  if((it.k==='dia'||it.k==='ratd')&&b.pol)v+=300;
@@ -880,7 +921,7 @@ function hookStep(dt){
  if(sea)seaStep(dt);
  const diag=Math.hypot(Math.min(W/2,500),H-gy),px=HX(),py=HY();
  if(hook.stun>0)hook.stun-=dt;
- else if(hook.s==='swing'){hook.ph+=dt*1.75;hook.a=Math.sin(hook.ph)*SWING}
+ else if(hook.s==='swing'){hook.ph+=dt*1.75*(buffs().cog?.6:1);hook.a=Math.sin(hook.ph)*SWING}
  else if(hook.s==='down'){
   for(let i=0;i<4&&hook.s==='down';i++){hook.len+=diag/1.25*dt/4;const tx=px+Math.sin(hook.a)*hook.len,ty=py+Math.cos(hook.a)*hook.len;
    const hx=tx+Math.sin(hook.a)*8,hy=ty+Math.cos(hook.a)*8,near=o=>!(o.cd>0)&&!held(o)&&!o.vac&&Math.hypot(o.x-hx,o.y-hy)<KIND[o.k].r*.92+11,b=g.boss;
@@ -901,20 +942,22 @@ function moveStep(dt){
  const was=Math.ceil(g.time);g.time-=dt;if(g.time<10&&Math.ceil(g.time)<was&&g.time>0)sfx.warn();
  if(g.time<=0||!g.boss&&g.items.every(i=>KIND[i.k].bad))finish()}
 function finish(){
- g.time=Math.max(0,g.time);resetHook();if(vs())return endVs();sync();const sc=Math.round(g.money*(1+(g.diff||0)*.25)),bossUp=!!g.boss;if(sc>best){best=sc;store.set(sk('best'),best)}
+ g.time=Math.max(0,g.time);resetHook();if(vs())return endVs();sync();const sc=sea?g.money*MULT[g.diff||0]:g.money,bossUp=!!g.boss;if(sc>best){best=sc;store.set(sk('best'),best)}
  if(g.money>=g.goal&&!bossUp){mode='won';sfx.win();
   const prices=goods().map(p=>Math.round(p.base*(1+g.level*.18)*rnd(.7,1.4)));const left={};for(const k of['vac','can'])if(g.buff[k])left[k]=1;save={level:g.level+1,money:g.money,dyn:g.dyn,buff:left,diff:g.diff};store.set(sk('save'),save);
+  if(sea){const st=stock4(),go=()=>shop(prices,{},st),fin=g.level%(PER*4)===0;
+   return card(`<h2>Qua màn ${g.level}!</h2><img class="fam" src="${crewPic({cheer:1})}" alt=""><table id="sum"><tr><td>Mục tiêu</td><td>$${g.goal}</td></tr><tr><td>Tiền hiện có</td><td>$${g.money}</td></tr></table>${way(g.level+(fin?0:1))}`,[fin?['Xem tổng kết',()=>tally(go),1]:['Vào cửa hàng',go,1]])}
   card(`<h2>Qua màn ${g.level}!</h2><img class="fam" src="${sea?crewPic({cheer:1}):snap([0,1,2,3],{cheer:1})}" alt=""><p>Tiền hiện có</p><p class="big">$${g.money}</p>`,[['Vào cửa hàng',()=>shop(prices),1]])}
- else{mode='lost';sfx.lose();card(`<h2>${bossUp?g.boss.name+' chạy thoát':sea?'Chưa đủ kho báu':egg?'Chưa đủ trứng':'Chưa đủ vàng'}</h2><img class="fam" src="${sea?crewPic({heavy:1}):snap([who],{heavy:1})}" alt=""><p>${g.money<g.goal?`Được $${g.money}, còn thiếu</p><p class="big">$${g.goal-g.money}`:`Trùm còn ${g.boss.hp} máu</p><p class="big">$${g.money}`}</p><p>${g.diff?`Điểm cộng mức ${DIFF[g.diff]}: $${sc}. `:''}Kỷ lục: $${best}</p>`,[['Chơi lại màn này',()=>begin(g.level,g.startMoney,g.startDyn,{...save.buff},g.diff),1],['Chơi từ đầu',()=>sea?begin(1,0,0,{},g.diff):begin(1,0,0)]])}}
-function shop(prices,cart={}){ // cart: đồ mua trong lần vào cửa hàng này, bấm lại để trả
- mode='shop';const b=save.buff;
- card(`<h2>Cửa hàng</h2><p>Bạn có <b>$${save.money}</b>. Màn ${save.level} cần $${goalFor(save.level,save.diff)}</p><div id="shop">${goods().map((p,i)=>{const dyn=p.id==='dyn',mine=!dyn&&cart[p.id],old=!dyn&&b[p.id]&&!mine;
-  return`<div class="cell"><button data-i="${i}" class="${mine||old?'own':''}" ${old||!mine&&save.money<prices[i]?'disabled':''}><img src="${icon(p.id)}" alt=""><b>${p.name}${dyn&&save.dyn?' (có '+save.dyn+')':''}</b><span>${mine?'Đã mua, bấm lại để hủy':p.tip}</span><span class="cost">${mine?'Hủy, +$'+prices[i]:old?'Đang có':'$'+prices[i]}</span></button>${dyn&&cart.dyn?`<button class="minus" data-i="${i}" data-back="1" aria-label="Trả lại 1 thuốc nổ, nhận $${prices[i]}">−</button>`:''}</div>`}).join('')}</div>`,
+ else{mode='lost';sfx.lose();card(`<h2>${bossUp?g.boss.name+' chạy thoát':sea?'Chưa đủ kho báu':egg?'Chưa đủ trứng':'Chưa đủ vàng'}</h2><img class="fam" src="${sea?crewPic({heavy:1}):snap([who],{heavy:1})}" alt=""><p>${g.money<g.goal?`Được $${g.money}, còn thiếu</p><p class="big">$${g.goal-g.money}`:`Trùm còn ${g.boss.hp} máu</p><p class="big">$${g.money}`}</p><p>${sea?'':`Kỷ lục: $${best}`}</p>`,[...(sea?[['Xem tổng kết',()=>tally()]]:[]),['Chơi lại màn này',()=>begin(g.level,g.startMoney,g.startDyn,{...save.buff},g.diff),1],...(sea?[]:[['Chơi từ đầu',()=>begin(1,0,0)]])])}}
+function shop(prices,cart={},st,bub){ // cart: đồ mua trong lần vào cửa hàng này, bấm lại để trả
+ mode='shop';const b=save.buff,Z=ZONES[zoneOf(save.level)],few=sea&&st;
+ card(`<h2>Cửa hàng</h2><p>Bạn có <b>$${save.money}</b>. Màn ${save.level} cần $${goalFor(save.level,save.diff)}</p>${few?`<div class="scene" style="--a:${Z.sky[0]};--b:${Z.sky[1]};--c:${Z.sea[0]}"><img src="${snap([zoneOf(save.level)],{cheer:bub?1:0})}" alt="Người bán"><div>${bub||hintFor(save.level)}</div></div>`:''}<div id="shop" class="${few?'few':''}">${goods().map((p,i)=>{if(few&&!st.includes(i))return'';const dyn=p.id==='dyn',mine=!dyn&&cart[p.id],old=!dyn&&b[p.id]&&!mine;
+  return`<div class="cell"><button data-i="${i}" class="${mine||old?'own':''}" ${old||!mine&&save.money<prices[i]?'disabled':''}><img src="${icon(p.id)}" alt=""><b>${p.name}${dyn&&save.dyn?' (có '+save.dyn+')':''}</b><span>${mine?'Đã mua, bấm lại để hủy':p.tip}</span><span class="cost">${mine?'Hủy, +$'+prices[i]:old?'Đang có':'$'+prices[i]}</span></button>${dyn&&cart.dyn?`<button class="minus" data-i="${i}" data-back="1" aria-label="Trả lại ${p.n||1} thuốc nổ, nhận $${prices[i]}">−</button>`:''}</div>`}).join('')}</div>`,
   [['Chơi màn '+save.level,()=>begin(save.level,save.money,save.dyn,save.buff,save.diff),1]],'wide');
  $('shop').onclick=e=>{const t=e.target.closest('button');if(!t||t.disabled)return;const i=+t.dataset.i,p=goods()[i],dyn=p.id==='dyn',back=dyn?!!t.dataset.back:!!cart[p.id];wake();
-  if(back){save.money+=prices[i];cart[p.id]--;if(dyn)save.dyn--;else delete save.buff[p.id];sfx.grab()}
-  else{save.money-=prices[i];cart[p.id]=(cart[p.id]||0)+1;if(dyn)save.dyn++;else save.buff[p.id]=1;sfx.coin(100)}
-  store.set(sk('save'),save);shop(prices,cart);if(TV)($('shop').querySelector(`[data-i="${i}"]${back&&dyn&&cart.dyn?'[data-back]':''}`))?.focus()}}
+  if(back){save.money+=prices[i];cart[p.id]--;if(dyn)save.dyn-=p.n||1;else delete save.buff[p.id];sfx.grab()}
+  else{save.money-=prices[i];cart[p.id]=(cart[p.id]||0)+1;if(dyn)save.dyn+=p.n||1;else save.buff[p.id]=1;sfx.coin(100)}
+  store.set(sk('save'),save);shop(prices,cart,st,back?'Không sao, trả lại tiền đây.':pick(THANKS));if(TV)($('shop').querySelector(`[data-i="${i}"]${back&&dyn&&cart.dyn?'[data-back]':''}`))?.focus()}}
 /* ---------- Bảng hướng dẫn: theo thiết bị và chế độ chơi ---------- */
 let hdDev=TV?2:navigator.maxTouchPoints>0&&matchMedia('(pointer:coarse)').matches?0:1,hdMode=0,hdBack=null,lastCard=[];
 const HD_DEV=['iPhone, iPad','Máy tính','TV'],HD_MODE=['Một người','Cùng chơi','Đối kháng'];
@@ -951,13 +994,14 @@ const faces=[];
 function menu(){
  mode='menu';duo=sea?cfg.ng:0;nap();if(sea)setZone(cfg.zone);newPlayers();g={sea,egg,two:duo,diff:0,level:1,money:0,dyn:0,buff:{},goal:650,time:60,items:[],ink:[],shots:[]};g.items=build(sea&&cfg.zone?2:1);g.items.forEach(place);resetHook();
  const on=!vs()&&save&&(save.level>1||save.money>0),opt=(k,t,v)=>`<button data-o="${k}">${t}<b>${v}</b></button>`;
- card(`<h1>${sea?'Săn kho báu':egg?'Săn trứng vàng':'Đào vàng'}</h1><p>${TV?(sea?'Trái, phải: lái thuyền. OK: thả móc. Lên: bắn, ném thuốc nổ, dùng đồ nghề. Quay lại: tạm dừng.':egg?'OK: thả cần hút. Lên: ném thuốc nổ. Quay lại: tạm dừng.':'OK: thả móc. Lên: ném thuốc nổ. Quay lại: tạm dừng.'):sea?'Giữ mũi tên để lái, chạm nước để thả móc. Kéo liền 2 ngọc cùng màu được thưởng.':egg?'Chạm màn hình để thả cần hút. Gắp liền 2 trứng cùng màu được thưởng, tránh trứng thối.':'Chạm màn hình để thả móc. Kéo đủ tiền trước khi hết giờ.'}${best?` Kỷ lục: $${best}`:''} <small>Bản 2512-2310</small></p><div id="who" ${sea?'hidden':''} role="group" aria-label="Chọn người quay tời">${FAM.map((p,i)=>`<button data-w="${i}" aria-pressed="${i===who}"><img src="${faces[i]=faces[i]||snap([i])}" alt="">${p.name}</button>`).join('')}</div>${sea?`<div id="opts" role="group" aria-label="Tùy chọn">${opt('ng','Người chơi',['Một người','Hai người cùng chơi','Hai người đối kháng'][cfg.ng])}${opt('zone','Vùng biển',ZONES[cfg.zone].name)}${opt('diff','Độ khó',vs()?'Như nhau':DIFF[cfg.diff])}</div>`:''}`,[...(on?[[`Chơi tiếp màn ${save.level}`,()=>begin(save.level,save.money,save.dyn,save.buff||{},save.diff||0),1]]:[]),[on?'Chơi mới':'Chơi',newGame,!on],...(TV?[['Hướng dẫn',openHelp]]:[])],'start')}
+ card(`<h1>${sea?'Săn kho báu':egg?'Săn trứng vàng':'Đào vàng'}</h1><p>${TV?(sea?'Trái, phải: lái thuyền. OK: thả móc. Lên: bắn, ném thuốc nổ, dùng đồ nghề. Quay lại: tạm dừng.':egg?'OK: thả cần hút. Lên: ném thuốc nổ. Quay lại: tạm dừng.':'OK: thả móc. Lên: ném thuốc nổ. Quay lại: tạm dừng.'):sea?'Giữ mũi tên để lái, chạm nước để thả móc. Kéo liền 2 ngọc cùng màu được thưởng.':egg?'Chạm màn hình để thả cần hút. Gắp liền 2 trứng cùng màu được thưởng, tránh trứng thối.':'Chạm màn hình để thả móc. Kéo đủ tiền trước khi hết giờ.'}${best?` Kỷ lục: $${best}`:''} <small>Bản 2612-0015</small></p><div id="who" ${sea?'hidden':''} role="group" aria-label="Chọn người quay tời">${FAM.map((p,i)=>`<button data-w="${i}" aria-pressed="${i===who}"><img src="${faces[i]=faces[i]||snap([i])}" alt="">${p.name}</button>`).join('')}</div>${sea?`<div id="opts" class="two" role="group" aria-label="Tùy chọn">${opt('ng','Người chơi',['Một người','Hai người cùng chơi','Hai người đối kháng'][cfg.ng])}${opt('zone','Vùng biển',ZONES[cfg.zone].name)}</div>`:''}`,[...(on?[[`Chơi tiếp màn ${save.level}`,()=>begin(save.level,save.money,save.dyn,save.buff||{},save.diff||0),1]]:[]),[on?'Chơi mới':'Chơi',newGame,!on],...(TV?[['Hướng dẫn',openHelp]]:[])],'start')}
 
 /* ---------- Giao diện ---------- */
 $('card').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){wake();setWorld(+b.dataset.v)}});
 $('card').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;who=+b.dataset.w;store.set('who',who);wake();sfx.grab();$('who').querySelectorAll('button').forEach((x,i)=>x.setAttribute('aria-pressed',i===who))});
 $('card').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;const k=b.dataset.o;wake();sfx.grab();cfg[k]=(cfg[k]+1)%{ng:3,zone:4,diff:4}[k];store.set('cfg',cfg);menu();$('card').querySelector(`[data-o="${k}"]`)?.focus()});
 $('card').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const k=b.dataset.h;wake();sfx.grab();k[0]==='d'?hdDev=+k[1]:hdMode=+k[1];helpCard(k)});
+$('card').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;cfg.diff=+b.dataset.d;store.set('cfg',cfg);wake();sfx.grab();startSea()});
 let acts=[];
 function card(html,btns=[],cls=''){
  lastCard=[html,btns,cls];
