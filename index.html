@@ -92,11 +92,29 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .low #veil.start{padding-bottom:calc(var(--sb) + 10px)}
 .rot{--st:env(safe-area-inset-right,0px);--sl:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-bottom,0px);--sb:env(safe-area-inset-left,0px)}
 .rot body{inset:0 auto auto 0;width:var(--w);height:var(--h);transform-origin:0 0;transform:translateX(var(--h)) rotate(90deg)}
+#helpTop{position:absolute;top:calc(var(--st) + 10px);right:calc(var(--sr) + 10px);height:46px;border-radius:23px;background:#fff6db;color:#a3330f;border:3px solid #8a4d17;padding:0 14px 0 6px;font-weight:800;font-size:17px;display:flex;align-items:center;gap:7px}
+#helpTop i,#helpIn{font-style:normal;font-weight:800;font-size:26px;line-height:1}
+#helpTop i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;font-size:21px}
+#tvTip{display:none;background:#4a2408cc;color:#fff6db;border-radius:12px;padding:6px 12px;font-size:15px}
+.tv #tvTip{display:block}.tv #helpIn,.tv #helpTop{display:none}
+.low.duo .gun{font-size:0;gap:0;padding:0 7px}
+.tabs{display:flex;gap:5px;background:#e9c67a;border-radius:13px;padding:4px;margin-top:8px}
+.tabs button{flex:1 1 0;min-height:42px;border-radius:10px;background:none;font-size:16px;padding:0 4px}
+.tabs [aria-pressed=true]{background:#fff6db;font-weight:800;box-shadow:0 2px 0 #b98316}
+#hd table{width:100%;border-collapse:collapse;margin-top:8px;text-align:left;font-size:16px;line-height:1.25}
+#hd th,#hd td{padding:5px 8px;border-bottom:1.5px solid #e2b95c;vertical-align:top}
+#hd th{font-weight:800;color:#a3330f;white-space:nowrap}#hd td+td{border-left:1.5px solid #e2b95c}
+#hd p{font-size:15px;line-height:1.3;text-align:left;padding:0 8px}
+.low #hd{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}.low #hd>table,.low #hd>p{grid-column:1/3}.low .tabs:only-of-type{grid-column:1/3}
+.low .tabs{margin-top:5px;padding:3px}.low .tabs button{min-height:36px;font-size:14px}.low #hd table{font-size:14.5px;margin-top:4px}.low #hd th,.low #hd td{padding:3px 6px}.low #hd p{font-size:13.5px;margin-top:4px}
+.low #card:has(#hd){padding-top:7px;padding-bottom:10px}.low #card:has(#hd) .go{min-height:44px;padding-top:4px;padding-bottom:4px;margin-top:6px}
+@media(max-height:380px){.low #card:has(#hd) h2{display:none}}
+.nar .tabs button{font-size:14px}.nar #hd th{white-space:normal}
 .tv .steer{display:none}
 .tv #card button:focus{outline:6px solid #1f6fd6;outline-offset:2px}
 </style>
 <script>
-(()=>{const B='2512-1128';fetch('ban.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():B).then(v=>{v=v.trim();if(v&&v!==B&&v.length<20&&sessionStorage.getItem('daovang.ban')!==v){sessionStorage.setItem('daovang.ban',v);location.replace(location.pathname+'?v='+encodeURIComponent(v))}}).catch(()=>{})})();
+(()=>{const B='2512-1149';fetch('ban.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():B).then(v=>{v=v.trim();if(v&&v!==B&&v.length<20&&sessionStorage.getItem('daovang.ban')!==v){sessionStorage.setItem('daovang.ban',v);location.replace(location.pathname+'?v='+encodeURIComponent(v))}}).catch(()=>{})})();
 </script>
 </head>
 <body>
@@ -104,6 +122,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <div id="probe"></div>
 <div class="hud" id="left" hidden>
  <button id="pause" aria-label="Tạm dừng"><svg viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg></button>
+ <button id="helpIn" aria-label="Hướng dẫn">?</button>
+ <span id="tvTip">Quay lại: tạm dừng, xem hướng dẫn</span>
  <button id="next" hidden>Qua màn</button>
  <span class="tools" id="toolsB"></span>
 </div>
@@ -119,6 +139,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
  <button id="goR2" aria-label="Đội xanh lái sang phải"><svg viewBox="0 0 24 24"><path d="M7 3v18l13-9z"/></svg></button>
 </div>
 <div id="veil"><div id="card" role="dialog"></div></div>
+<button id="helpTop" hidden><i>?</i>Hướng dẫn</button>
 <script>
 {
 // ?tv: bản cho TV, chơi bằng điều khiển từ xa
@@ -273,7 +294,7 @@ function place(it){
   // đồ ở đáy: dồn sang phải để không nằm dưới hai nút lái thuyền
   const a=W/2-sp/2,lo=Math.max(a,ins.l+176/S),hi=duo?Math.min(a+sp,W-ins.r-176/S):a+sp;if(!it.sp&&!it.vac&&(lo>a||hi<a+sp)&&it.y+r>H-ins.b-88/S)it.x=lo+r+(it.x-a-r)/(sp-2*r)*(hi-lo-2*r);
   // không để đồ khuất dưới hàng nút phía trên
-  const tb=gy+78/S;if(!it.sp&&!it.vac&&it.y-r<tb&&(it.x+r>W-ins.r-330/S||it.x-r<ins.l+(duo?390:84)/S))it.y=tb+r;return}
+  const tb=gy+78/S;if(!it.sp&&!it.vac&&it.y-r<tb&&(it.x+r>W-ins.r-330/S||it.x-r<ins.l+(duo?450:TV?330:142)/S))it.y=tb+r;return}
  const r=KIND[it.k].r,span=Math.min(W-ins.l-ins.r,1000);
  it.y=clamp(gy+it.ny*(H-ins.b-gy),gy+90+r,H-ins.b-r-6);
  const lim=Math.min(span/2-r-6,(it.y-top_)*Math.tan(REACH));
@@ -378,7 +399,7 @@ function render(){
  miner(clock);
  for(const b of bits){cx.globalAlpha=clamp(b.t/b.m,0,1);disc(cx,b.x,b.y,b.r,b.r,b.c)}cx.globalAlpha=1;
  for(const p of pops){cx.globalAlpha=clamp(p.t*2,0,1);label(p.s,p.x,Math.max(p.y,ins.t+28),p.z||30,p.c,'center')}cx.globalAlpha=1;
- if(g&&mode!=='menu'){
+ if(g&&mode!=='menu'&&hdBack?.mode!=='menu'){
   const l=ins.l+14,r=W-ins.r-14,y=ins.t,ink=sea&&zone===2?'#ffe9b0':'#6b3208',low=g.time<=10,red=low&&clock%1<.5?'#e01a0a':'#c2410c';
   const chain=(p,x,yy,s=1)=>{if(p.combo){const k=p.combo.k,q=sprite(k,KIND[k].r);cx.drawImage(q.o,x-q.w/2,yy-q.w/2,q.w,q.w);label('x'+p.combo.n,x+s*18,yy+8,22,'#1f7a22',s>0?'left':'right')}};
   if(vs()){
@@ -839,20 +860,52 @@ function shop(prices){
  card(`<h2>Cửa hàng</h2><p>Bạn có <b>$${save.money}</b>. Màn ${save.level} cần $${goalFor(save.level,save.diff)}</p><div id="shop">${goods().map((p,i)=>`<button data-i="${i}" class="${b[p.id]?'own':''}" ${b[p.id]||save.money<prices[i]?'disabled':''}><img src="${icon(p.id)}" alt=""><b>${p.name}${p.id==='dyn'&&save.dyn?' (có '+save.dyn+')':''}</b><span>${p.tip}</span><span class="cost">${b[p.id]?'Đã mua':'$'+prices[i]}</span></button>`).join('')}</div>`,
   [['Chơi màn '+save.level,()=>begin(save.level,save.money,save.dyn,save.buff,save.diff),1]],'wide');
  $('shop').onclick=e=>{const t=e.target.closest('button');if(!t||t.disabled)return;const i=+t.dataset.i,p=goods()[i];save.money-=prices[i];p.id==='dyn'?save.dyn++:save.buff[p.id]=1;store.set(sk('save'),save);wake();sfx.coin(100);shop(prices)}}
+/* ---------- Bảng hướng dẫn: theo thiết bị và chế độ chơi ---------- */
+let hdDev=TV?2:navigator.maxTouchPoints>0&&matchMedia('(pointer:coarse)').matches?0:1,hdMode=0,hdBack=null,lastCard=[];
+const HD_DEV=['iPhone, iPad','Máy tính','TV'],HD_MODE=['Một người','Cùng chơi','Đối kháng'];
+function hdRows(d,m){ // mỗi dòng: việc, nút (hai người: việc, đội đỏ, đội xanh)
+ if(!sea){const n=egg?'Thả cần hút':'Thả móc';return[
+  [[n,'Chạm vào màn hình'],['Ném thuốc nổ','Nút thuốc nổ góc phải trên, lúc đang kéo đồ'],['Tạm dừng','Nút hai gạch góc trái trên']],
+  [[n,'Phím Xuống, phím cách, hoặc bấm chuột'],['Ném thuốc nổ','Phím Lên, lúc đang kéo đồ'],['Tạm dừng','Phím P hoặc Esc'],['Hướng dẫn','Phím H']],
+  [[n,'Nút OK hoặc Xuống'],['Ném thuốc nổ','Nút Lên, lúc đang kéo đồ'],['Tạm dừng','Nút Quay lại'],['Tay cầm','A: thả. X, Y, B: ném thuốc nổ. Start: tạm dừng']]][d]}
+ const gad=m===1;
+ if(!m)return[
+  [['Lái thuyền','Giữ mũi tên góc trái dưới, hoặc nắm thuyền kéo ngang'],['Thả móc','Chạm vào nước'],['Bắn cướp biển','Nút Bắn! góc phải trên, hoặc chạm vào tàu cướp'],['Ném thuốc nổ','Nút thuốc nổ góc phải trên, lúc đang kéo đồ'],['Máy hút, pháo','Nút góc phải trên, mua ở cửa hàng'],['Tạm dừng','Nút hai gạch góc trái trên']],
+  [['Lái thuyền','Phím Trái, Phải hoặc A, D'],['Thả móc','Phím Xuống, S, phím cách, hoặc bấm chuột vào nước'],['Bắn, ném, đồ nghề','Phím Lên hoặc W: có cướp thì bắn, đang kéo đồ thì ném thuốc nổ, móc trống thì dùng máy hút, pháo'],['Tạm dừng','Phím P hoặc Esc'],['Hướng dẫn','Phím H']],
+  [['Lái thuyền','Nút Trái, Phải'],['Thả móc','Nút OK hoặc Xuống'],['Bắn, ném, đồ nghề','Nút Lên: có cướp thì bắn, đang kéo đồ thì ném thuốc nổ, móc trống thì dùng máy hút, pháo'],['Tạm dừng','Nút Quay lại'],['Tay cầm','Cần trái: lái. A: thả móc. X, Y, B: bắn, ném. Start: tạm dừng']]][d];
+ return[
+  [['Lái thuyền','Mũi tên góc trái dưới','Mũi tên góc phải dưới'],['Thả móc','Chạm nửa trái màn hình','Chạm nửa phải màn hình'],['Bắn, thuốc nổ'+(gad?', đồ nghề':''),'Các nút góc trái trên','Các nút góc phải trên'],['Tạm dừng','Nút hai gạch góc trái trên']],
+  [['Lái thuyền','Phím A, D','Phím Trái, Phải'],['Thả móc','Phím S','Phím Xuống'],['Bắn, thuốc nổ'+(gad?', đồ nghề':''),'Phím W','Phím Lên'],['Tạm dừng','Phím P hoặc Esc. Phím H: xem hướng dẫn']],
+  [['Một điều khiển','Trái: thả móc. Lên: bắn, ném','Phải: thả móc. Xuống: bắn, ném'],['Thêm 1 tay cầm','Điều khiển TV: Trái, Phải lái, OK thả móc, Lên bắn, ném','Tay cầm'],['Có 2 tay cầm','Tay cầm 1','Tay cầm 2'],['Tạm dừng','Nút Quay lại, hoặc Start trên tay cầm']]][d]}
+function hdNote(d,m){
+ if(!sea)return egg?'Gắp đủ tiền trước khi hết giờ thì qua màn. Gắp liền 2 trứng cùng màu được thưởng. Trứng thối chạm vào là nổ. Gà mái đẻ thêm trứng.':'Kéo đủ tiền trước khi hết giờ thì qua màn. Vật càng nặng kéo càng chậm. Thùng TNT chạm vào là nổ.';
+ const pad=d===2&&m?'Chung một điều khiển thì thuyền tự chạy. Tay cầm: cần trái lái, A thả móc, X, Y, B bắn, ném. Nối tay cầm trước khi vào màn. ':'';
+ return pad+['Kéo đủ tiền trước khi hết giờ thì qua màn. Kéo liền 2 ngọc cùng màu được thưởng. Màn thứ 5 mỗi vùng có trùm: thả móc trúng nhiều lần để hạ.','Hai đội chung tiền, cùng kéo đủ mục tiêu để qua màn. Màn thứ 5 mỗi vùng có trùm.','Hết giờ đội nào nhiều tiền hơn thắng hiệp, thắng 3 hiệp là vô địch. Móc trống mà ném thuốc nổ thì phá món đối thủ đang kéo.'][m]+' Chỉ lái được khi móc đã thu về.'}
+function helpCard(focus){
+ const two=sea&&hdMode,tab=(k,L,v)=>`<div class="tabs" role="group" aria-label="${k==='d'?'Thiết bị':'Chế độ chơi'}">${L.map((t,i)=>`<button data-h="${k}${i}" aria-pressed="${i===v}">${t}</button>`).join('')}</div>`;
+ card(`<h2>Hướng dẫn</h2><div id="hd">${tab('d',HD_DEV,hdDev)}${sea?tab('m',HD_MODE,hdMode):''}<table>${two?`<tr><th></th><th>${team[0]}</th><th>${team[1]}</th></tr>`:''}${hdRows(hdDev,sea?hdMode:0).map(([a,...b])=>`<tr><th>${a}</th>${b.map(x=>`<td${two&&b.length<2?' colspan=2':''}>${x}</td>`).join('')}</tr>`).join('')}</table><p>${hdNote(hdDev,sea?hdMode:0)}</p></div>`,[[hdBack?.play?'Chơi tiếp':'Đóng',closeHelp,1]],'wide');
+ if(focus)$('card').querySelector(`[data-h="${focus}"]`)?.focus()}
+function openHelp(){
+ if(!['play','menu','ready','pause'].includes(mode))return;
+ hdBack={play:mode==='play',mode,card:lastCard};hdMode=sea?(mode==='menu'?cfg.ng:duo):0;mode='help';
+ if(TV&&!history.state)history.pushState({choi:1},'');helpCard()}
+function closeHelp(){const b=hdBack;hdBack=null;if(!b)return;if(b.play)return play();mode=b.mode;card(...b.card)}
 function pause(){if(mode!=='play')return;mode='pause';
- card(`<h2>Tạm dừng</h2><p>${vs()?'Hiệp '+g.round:'Màn '+g.level}, còn ${Math.ceil(g.time)} giây${TV?`<br><small>Game vẽ ${cv.width} × ${cv.height}, TV cấp ${Math.round(innerWidth*devicePixelRatio)} × ${Math.round(innerHeight*devicePixelRatio)}</small>`:''}</p>`,[['Chơi tiếp',play,1],[muted?'Bật âm thanh':'Tắt âm thanh',()=>{muted=!muted;store.set('muted',muted);mode='play';pause()}],...(TV?[[`Độ nét: ${tvq.m==='auto'?'tự động':tvq.m}`,()=>{nextQ();mode='play';pause()}]]:[]),['Về màn hình đầu',menu]])}
+ card(`<h2>Tạm dừng</h2><p>${vs()?'Hiệp '+g.round:'Màn '+g.level}, còn ${Math.ceil(g.time)} giây${TV?`<br><small>Game vẽ ${cv.width} × ${cv.height}, TV cấp ${Math.round(innerWidth*devicePixelRatio)} × ${Math.round(innerHeight*devicePixelRatio)}</small>`:''}</p>`,[['Chơi tiếp',play,1],[muted?'Bật âm thanh':'Tắt âm thanh',()=>{muted=!muted;store.set('muted',muted);mode='play';pause()}],...(TV?[[`Độ nét: ${tvq.m==='auto'?'tự động':tvq.m}`,()=>{nextQ();mode='play';pause()}]]:[]),['Hướng dẫn',openHelp],['Về màn hình đầu',menu]])}
 const faces=[];
 function menu(){
  mode='menu';duo=sea?cfg.ng:0;nap();if(sea)setZone(cfg.zone);newPlayers();g={sea,egg,two:duo,diff:0,level:1,money:0,dyn:0,buff:{},goal:650,time:60,items:[],ink:[],shots:[]};g.items=build(sea&&cfg.zone?2:1);g.items.forEach(place);resetHook();
  const on=!vs()&&save&&(save.level>1||save.money>0),opt=(k,t,v)=>`<button data-o="${k}">${t}<b>${v}</b></button>`;
- card(`<h1>${sea?'Săn kho báu':egg?'Săn trứng vàng':'Đào vàng'}</h1><p>${TV?(sea?'Trái, phải: lái thuyền. OK: thả móc. Lên: bắn, ném thuốc nổ, dùng đồ nghề. Quay lại: tạm dừng.':egg?'OK: thả cần hút. Lên: ném thuốc nổ. Quay lại: tạm dừng.':'OK: thả móc. Lên: ném thuốc nổ. Quay lại: tạm dừng.'):sea?'Giữ mũi tên để lái, chạm nước để thả móc. Kéo liền 2 ngọc cùng màu được thưởng.':egg?'Chạm màn hình để thả cần hút. Gắp liền 2 trứng cùng màu được thưởng, tránh trứng thối.':'Chạm màn hình để thả móc. Kéo đủ tiền trước khi hết giờ.'}${best?` Kỷ lục: $${best}`:''} <small>Bản 2512-1128</small></p><div id="who" ${sea?'hidden':''} role="group" aria-label="Chọn người quay tời">${FAM.map((p,i)=>`<button data-w="${i}" aria-pressed="${i===who}"><img src="${faces[i]=faces[i]||snap([i])}" alt="">${p.name}</button>`).join('')}</div>${sea?`<div id="opts" role="group" aria-label="Tùy chọn">${opt('ng','Người chơi',['Một người','Hai người cùng chơi','Hai người đối kháng'][cfg.ng])}${opt('zone','Vùng biển',ZONES[cfg.zone].name)}${opt('diff','Độ khó',vs()?'Như nhau':DIFF[cfg.diff])}</div>`:''}`,[...(on?[[`Chơi tiếp màn ${save.level}`,()=>begin(save.level,save.money,save.dyn,save.buff||{},save.diff||0),1]]:[]),[on?'Chơi mới':'Chơi',newGame,!on]],'start')}
+ card(`<h1>${sea?'Săn kho báu':egg?'Săn trứng vàng':'Đào vàng'}</h1><p>${TV?(sea?'Trái, phải: lái thuyền. OK: thả móc. Lên: bắn, ném thuốc nổ, dùng đồ nghề. Quay lại: tạm dừng.':egg?'OK: thả cần hút. Lên: ném thuốc nổ. Quay lại: tạm dừng.':'OK: thả móc. Lên: ném thuốc nổ. Quay lại: tạm dừng.'):sea?'Giữ mũi tên để lái, chạm nước để thả móc. Kéo liền 2 ngọc cùng màu được thưởng.':egg?'Chạm màn hình để thả cần hút. Gắp liền 2 trứng cùng màu được thưởng, tránh trứng thối.':'Chạm màn hình để thả móc. Kéo đủ tiền trước khi hết giờ.'}${best?` Kỷ lục: $${best}`:''} <small>Bản 2512-1149</small></p><div id="who" ${sea?'hidden':''} role="group" aria-label="Chọn người quay tời">${FAM.map((p,i)=>`<button data-w="${i}" aria-pressed="${i===who}"><img src="${faces[i]=faces[i]||snap([i])}" alt="">${p.name}</button>`).join('')}</div>${sea?`<div id="opts" role="group" aria-label="Tùy chọn">${opt('ng','Người chơi',['Một người','Hai người cùng chơi','Hai người đối kháng'][cfg.ng])}${opt('zone','Vùng biển',ZONES[cfg.zone].name)}${opt('diff','Độ khó',vs()?'Như nhau':DIFF[cfg.diff])}</div>`:''}`,[...(on?[[`Chơi tiếp màn ${save.level}`,()=>begin(save.level,save.money,save.dyn,save.buff||{},save.diff||0),1]]:[]),[on?'Chơi mới':'Chơi',newGame,!on],...(TV?[['Hướng dẫn',openHelp]]:[])],'start')}
 
 /* ---------- Giao diện ---------- */
 $('card').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){wake();setWorld(+b.dataset.v)}});
 $('card').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;who=+b.dataset.w;store.set('who',who);wake();sfx.grab();$('who').querySelectorAll('button').forEach((x,i)=>x.setAttribute('aria-pressed',i===who))});
 $('card').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;const k=b.dataset.o;wake();sfx.grab();cfg[k]=(cfg[k]+1)%{ng:3,zone:4,diff:4}[k];store.set('cfg',cfg);menu();$('card').querySelector(`[data-o="${k}"]`)?.focus()});
+$('card').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const k=b.dataset.h;wake();sfx.grab();k[0]==='d'?hdDev=+k[1]:hdMode=+k[1];helpCard(k)});
 let acts=[];
 function card(html,btns=[],cls=''){
+ lastCard=[html,btns,cls];
  $('veil').hidden=!html;$('veil').className=cls==='start'?'start':'';$('card').className=cls;acts=btns;
  $('card').innerHTML=html?html+`<div class="row">${btns.map((b,i)=>`<button data-a="${i}" class="${b[2]?'go':''}">${b[0]}</button>`).join('')}</div>`:'';
  $('card').scrollTop=0;sync();if(TV&&html)$('card').querySelector('.go')?.focus()}
@@ -865,10 +918,10 @@ for(const q of['A','B']){$('tools'+q).innerHTML=TOOL.map(([k,,t,a])=>`<button cl
  for(const[k,f]of TOOL){const b=$('tools'+q).querySelector(`[data-t=${k}]`);b.addEventListener('pointerdown',e=>{e.preventDefault();wake();as(owner(q),f)});b.addEventListener('click',e=>{if(!e.detail)as(owner(q),f)})}}
 const hotBtn=()=>{for(const q of['A','B']){const o=owner(q);$('tools'+q).querySelector('.boom').classList.toggle('hot',!!pl[o].hook.it||duo===2&&!!pl[1-o].hook.it)}};
 function sync(){
- const on=mode==='play',R=document.documentElement;R.classList.toggle('duo',!!duo);$('left').hidden=!on;$('right').hidden=!on;$('steer').hidden=!(on&&sea);$('steer2').hidden=!(on&&sea&&duo);if(TV&&on&&!history.state)history.pushState({choi:1},'');if(!on||!sea){steer(0);steer(0,1)}if(!g)return;
+ const on=mode==='play',R=document.documentElement;R.classList.toggle('duo',!!duo);$('left').hidden=!on;$('helpTop').hidden=!['menu','ready','pause'].includes(mode);$('right').hidden=!on;$('steer').hidden=!(on&&sea);$('steer2').hidden=!(on&&sea&&duo);if(TV&&on&&!history.state)history.pushState({choi:1},'');if(!on||!sea){steer(0);steer(0,1)}if(!g)return;
  for(const q of['A','B']){const p=pl[owner(q)],n=vs()?p.dyn:g.dyn,show=q==='A'||duo,b=k=>$('tools'+q).querySelector(`[data-t=${k}]`);b('gun').hidden=!(show&&sea&&g.pir);b('boom').hidden=!(show&&n);b('boom').querySelector('span').textContent=n;for(const k of['vac','can'])b(k).hidden=!(show&&sea&&!vs()&&g.buff[k])}
  $('next').hidden=vs()||g.money<g.goal||!!g.boss;hotBtn()}
-$('pause').onclick=pause;$('next').onclick=()=>{if(mode==='play'&&g.money>=g.goal&&!g.boss)finish()};
+$('pause').onclick=pause;for(const i of['helpIn','helpTop'])$(i).onclick=()=>{wake();openHelp()};$('next').onclick=()=>{if(mode==='play'&&g.money>=g.goal&&!g.boss)finish()};
 // phản hồi ngay lúc chạm, không đợi nhấc ngón tay; click chỉ còn cho bàn phím
 for(const[i,k,n]of[['goL',-1,0],['goR',1,0],['goL2',-1,1],['goR2',1,1]]){const b=$(i),off=()=>{if(pl[n].boat.key===k)steer(0,n)};b.addEventListener('pointerdown',e=>{e.preventDefault();wake();steer(k,n);try{b.setPointerCapture(e.pointerId)}catch{}});for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,off)}
 for(const i of['cv','steer','steer2','toolsA','toolsB'])$(i).addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
@@ -905,11 +958,13 @@ addEventListener('keydown',e=>{
   if(duo&&pl[0].auto&&arrow){wake();as(k==='ArrowRight'||k==='ArrowDown'?1:0,k==='ArrowLeft'||k==='ArrowRight'?fire:upKey)}
   else if(k==='ArrowDown'||(k===' '||k==='Enter')&&!btn){e.preventDefault();wake();as(arrowP(),fire)}
   else if(k==='ArrowUp'){wake();as(arrowP(),upKey)}
-  else if(k==='p'||k==='Escape'||k==='MediaPlayPause')pause()}
+  else if(k==='p'||k==='Escape'||k==='MediaPlayPause')pause();else if(k==='h')openHelp()}
+ else if(mode==='help'&&(k==='Escape'||k==='h'))closeHelp();
+ else if(k==='h')openHelp();
  else if(arrow)moveFocus(k);
  else if(k==='Enter'){e.preventDefault();(btn&&$('card').contains(e.target)?e.target:$('card').querySelector('.go'))?.click()}});
 // nút Quay lại trên điều khiển TV: đang chơi thì tạm dừng, ngoài ra về bảng chọn game
-if(TV)addEventListener('popstate',()=>{if(mode==='play')pause();else history.back()});
+if(TV)addEventListener('popstate',()=>{if(mode==='play')pause();else if(mode==='help')closeHelp();else history.back()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 const relay=()=>{const o=W;layout();if(g&&sea){for(const q of[g.pir,g.boss,...(g.shots||[]),...(g.ink||[])])if(q)q.x*=W/o;each(()=>clampBoat())}};
 addEventListener('resize',relay);addEventListener('orientationchange',()=>{setTimeout(relay,120);setTimeout(relay,500)});
