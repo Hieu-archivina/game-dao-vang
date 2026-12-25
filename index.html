@@ -71,6 +71,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #shop .cost{font-weight:800;font-size:17px;color:#2f7a1f}
 #shop button:disabled{opacity:.5;cursor:default}
 #shop button.own{opacity:1;background:#cfe8a4;border-color:#5c9a35}
+#shop .cell{position:relative;display:grid}
+#shop .minus{position:absolute;top:-4px;right:-4px;width:40px;height:40px;padding:0;border-radius:50%;background:var(--red);color:#fff;border:3px solid #fff6db;font-size:26px;font-weight:800;line-height:1;place-content:center}
+.nar #shop .cell .minus{right:auto;left:-4px;display:grid;grid-template-columns:none;padding:0}
+.low #shop .minus{width:36px;height:36px;padding:0;font-size:24px}
 .nar #shop{grid-template-columns:minmax(0,1fr)}
 .nar #shop button{grid-template-columns:46px minmax(0,1fr) auto;align-items:center;justify-items:start;text-align:left;gap:0 10px;padding:6px 12px 6px 8px}
 .nar #shop img{grid-row:1/3}
@@ -114,7 +118,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .tv #card button:focus{outline:6px solid #1f6fd6;outline-offset:2px}
 </style>
 <script>
-(()=>{const B='2512-1149';fetch('ban.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():B).then(v=>{v=v.trim();if(v&&v!==B&&v.length<20&&sessionStorage.getItem('daovang.ban')!==v){sessionStorage.setItem('daovang.ban',v);location.replace(location.pathname+'?v='+encodeURIComponent(v))}}).catch(()=>{})})();
+(()=>{const B='2512-1251';fetch('ban.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():B).then(v=>{v=v.trim();if(v&&v!==B&&v.length<20&&sessionStorage.getItem('daovang.ban')!==v){sessionStorage.setItem('daovang.ban',v);location.replace(location.pathname+'?v='+encodeURIComponent(v))}}).catch(()=>{})})();
 </script>
 </head>
 <body>
@@ -855,11 +859,15 @@ function finish(){
   const prices=goods().map(p=>Math.round(p.base*(1+g.level*.18)*rnd(.7,1.4)));const left={};for(const k of['vac','can'])if(g.buff[k])left[k]=1;save={level:g.level+1,money:g.money,dyn:g.dyn,buff:left,diff:g.diff};store.set(sk('save'),save);
   card(`<h2>Qua màn ${g.level}!</h2><img class="fam" src="${sea?crewPic({cheer:1}):snap([0,1,2,3],{cheer:1})}" alt=""><p>Tiền hiện có</p><p class="big">$${g.money}</p>`,[['Vào cửa hàng',()=>shop(prices),1]])}
  else{mode='lost';sfx.lose();card(`<h2>${bossUp?g.boss.name+' chạy thoát':sea?'Chưa đủ kho báu':egg?'Chưa đủ trứng':'Chưa đủ vàng'}</h2><img class="fam" src="${sea?crewPic({heavy:1}):snap([who],{heavy:1})}" alt=""><p>${g.money<g.goal?`Được $${g.money}, còn thiếu</p><p class="big">$${g.goal-g.money}`:`Trùm còn ${g.boss.hp} máu</p><p class="big">$${g.money}`}</p><p>${g.diff?`Điểm cộng mức ${DIFF[g.diff]}: $${sc}. `:''}Kỷ lục: $${best}</p>`,[['Chơi lại màn này',()=>begin(g.level,g.startMoney,g.startDyn,{...save.buff},g.diff),1],['Chơi từ đầu',()=>sea?begin(1,0,0,{},g.diff):begin(1,0,0)]])}}
-function shop(prices){
+function shop(prices,cart={}){ // cart: đồ mua trong lần vào cửa hàng này, bấm lại để trả
  mode='shop';const b=save.buff;
- card(`<h2>Cửa hàng</h2><p>Bạn có <b>$${save.money}</b>. Màn ${save.level} cần $${goalFor(save.level,save.diff)}</p><div id="shop">${goods().map((p,i)=>`<button data-i="${i}" class="${b[p.id]?'own':''}" ${b[p.id]||save.money<prices[i]?'disabled':''}><img src="${icon(p.id)}" alt=""><b>${p.name}${p.id==='dyn'&&save.dyn?' (có '+save.dyn+')':''}</b><span>${p.tip}</span><span class="cost">${b[p.id]?'Đã mua':'$'+prices[i]}</span></button>`).join('')}</div>`,
+ card(`<h2>Cửa hàng</h2><p>Bạn có <b>$${save.money}</b>. Màn ${save.level} cần $${goalFor(save.level,save.diff)}</p><div id="shop">${goods().map((p,i)=>{const dyn=p.id==='dyn',mine=!dyn&&cart[p.id],old=!dyn&&b[p.id]&&!mine;
+  return`<div class="cell"><button data-i="${i}" class="${mine||old?'own':''}" ${old||!mine&&save.money<prices[i]?'disabled':''}><img src="${icon(p.id)}" alt=""><b>${p.name}${dyn&&save.dyn?' (có '+save.dyn+')':''}</b><span>${mine?'Đã mua, bấm lại để hủy':p.tip}</span><span class="cost">${mine?'Hủy, +$'+prices[i]:old?'Đang có':'$'+prices[i]}</span></button>${dyn&&cart.dyn?`<button class="minus" data-i="${i}" data-back="1" aria-label="Trả lại 1 thuốc nổ, nhận $${prices[i]}">−</button>`:''}</div>`}).join('')}</div>`,
   [['Chơi màn '+save.level,()=>begin(save.level,save.money,save.dyn,save.buff,save.diff),1]],'wide');
- $('shop').onclick=e=>{const t=e.target.closest('button');if(!t||t.disabled)return;const i=+t.dataset.i,p=goods()[i];save.money-=prices[i];p.id==='dyn'?save.dyn++:save.buff[p.id]=1;store.set(sk('save'),save);wake();sfx.coin(100);shop(prices)}}
+ $('shop').onclick=e=>{const t=e.target.closest('button');if(!t||t.disabled)return;const i=+t.dataset.i,p=goods()[i],dyn=p.id==='dyn',back=dyn?!!t.dataset.back:!!cart[p.id];wake();
+  if(back){save.money+=prices[i];cart[p.id]--;if(dyn)save.dyn--;else delete save.buff[p.id];sfx.grab()}
+  else{save.money-=prices[i];cart[p.id]=(cart[p.id]||0)+1;if(dyn)save.dyn++;else save.buff[p.id]=1;sfx.coin(100)}
+  store.set(sk('save'),save);shop(prices,cart);if(TV)($('shop').querySelector(`[data-i="${i}"]${back&&dyn&&cart.dyn?'[data-back]':''}`))?.focus()}}
 /* ---------- Bảng hướng dẫn: theo thiết bị và chế độ chơi ---------- */
 let hdDev=TV?2:navigator.maxTouchPoints>0&&matchMedia('(pointer:coarse)').matches?0:1,hdMode=0,hdBack=null,lastCard=[];
 const HD_DEV=['iPhone, iPad','Máy tính','TV'],HD_MODE=['Một người','Cùng chơi','Đối kháng'];
@@ -896,7 +904,7 @@ const faces=[];
 function menu(){
  mode='menu';duo=sea?cfg.ng:0;nap();if(sea)setZone(cfg.zone);newPlayers();g={sea,egg,two:duo,diff:0,level:1,money:0,dyn:0,buff:{},goal:650,time:60,items:[],ink:[],shots:[]};g.items=build(sea&&cfg.zone?2:1);g.items.forEach(place);resetHook();
  const on=!vs()&&save&&(save.level>1||save.money>0),opt=(k,t,v)=>`<button data-o="${k}">${t}<b>${v}</b></button>`;
- card(`<h1>${sea?'Săn kho báu':egg?'Săn trứng vàng':'Đào vàng'}</h1><p>${TV?(sea?'Trái, phải: lái thuyền. OK: thả móc. Lên: bắn, ném thuốc nổ, dùng đồ nghề. Quay lại: tạm dừng.':egg?'OK: thả cần hút. Lên: ném thuốc nổ. Quay lại: tạm dừng.':'OK: thả móc. Lên: ném thuốc nổ. Quay lại: tạm dừng.'):sea?'Giữ mũi tên để lái, chạm nước để thả móc. Kéo liền 2 ngọc cùng màu được thưởng.':egg?'Chạm màn hình để thả cần hút. Gắp liền 2 trứng cùng màu được thưởng, tránh trứng thối.':'Chạm màn hình để thả móc. Kéo đủ tiền trước khi hết giờ.'}${best?` Kỷ lục: $${best}`:''} <small>Bản 2512-1149</small></p><div id="who" ${sea?'hidden':''} role="group" aria-label="Chọn người quay tời">${FAM.map((p,i)=>`<button data-w="${i}" aria-pressed="${i===who}"><img src="${faces[i]=faces[i]||snap([i])}" alt="">${p.name}</button>`).join('')}</div>${sea?`<div id="opts" role="group" aria-label="Tùy chọn">${opt('ng','Người chơi',['Một người','Hai người cùng chơi','Hai người đối kháng'][cfg.ng])}${opt('zone','Vùng biển',ZONES[cfg.zone].name)}${opt('diff','Độ khó',vs()?'Như nhau':DIFF[cfg.diff])}</div>`:''}`,[...(on?[[`Chơi tiếp màn ${save.level}`,()=>begin(save.level,save.money,save.dyn,save.buff||{},save.diff||0),1]]:[]),[on?'Chơi mới':'Chơi',newGame,!on],...(TV?[['Hướng dẫn',openHelp]]:[])],'start')}
+ card(`<h1>${sea?'Săn kho báu':egg?'Săn trứng vàng':'Đào vàng'}</h1><p>${TV?(sea?'Trái, phải: lái thuyền. OK: thả móc. Lên: bắn, ném thuốc nổ, dùng đồ nghề. Quay lại: tạm dừng.':egg?'OK: thả cần hút. Lên: ném thuốc nổ. Quay lại: tạm dừng.':'OK: thả móc. Lên: ném thuốc nổ. Quay lại: tạm dừng.'):sea?'Giữ mũi tên để lái, chạm nước để thả móc. Kéo liền 2 ngọc cùng màu được thưởng.':egg?'Chạm màn hình để thả cần hút. Gắp liền 2 trứng cùng màu được thưởng, tránh trứng thối.':'Chạm màn hình để thả móc. Kéo đủ tiền trước khi hết giờ.'}${best?` Kỷ lục: $${best}`:''} <small>Bản 2512-1251</small></p><div id="who" ${sea?'hidden':''} role="group" aria-label="Chọn người quay tời">${FAM.map((p,i)=>`<button data-w="${i}" aria-pressed="${i===who}"><img src="${faces[i]=faces[i]||snap([i])}" alt="">${p.name}</button>`).join('')}</div>${sea?`<div id="opts" role="group" aria-label="Tùy chọn">${opt('ng','Người chơi',['Một người','Hai người cùng chơi','Hai người đối kháng'][cfg.ng])}${opt('zone','Vùng biển',ZONES[cfg.zone].name)}${opt('diff','Độ khó',vs()?'Như nhau':DIFF[cfg.diff])}</div>`:''}`,[...(on?[[`Chơi tiếp màn ${save.level}`,()=>begin(save.level,save.money,save.dyn,save.buff||{},save.diff||0),1]]:[]),[on?'Chơi mới':'Chơi',newGame,!on],...(TV?[['Hướng dẫn',openHelp]]:[])],'start')}
 
 /* ---------- Giao diện ---------- */
 $('card').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){wake();setWorld(+b.dataset.v)}});
