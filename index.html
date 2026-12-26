@@ -125,21 +125,33 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .low #lv{grid-template-columns:repeat(4,1fr)}.low .way i{height:28px;min-width:28px}.low #sum{font-size:16px;margin-top:4px}.low #sum td{padding:2px 10px}
 .low #card:has(.scene) h2{display:none}.low #card:has(.scene){padding-top:6px}.low #card:has(.scene) .row{margin-top:7px}.low #card:has(.scene) .go{min-height:44px;padding:4px}.low .scene{margin-top:4px;border-bottom-width:6px}.low .scene img{height:66px}
 #opts.two{grid-template-columns:1fr 1fr}
+/* thanh điều khiển nằm trọn trên mặt nước, vị trí tính trong hudPos() */
+.hud{gap:6px}.hud button{height:var(--bh,44px)!important;min-width:0;width:var(--bw,44px);padding:0!important;border-radius:12px}
+#left{left:calc(var(--sl) + 8px);top:var(--ty);flex-wrap:wrap}#right{right:calc(var(--sr) + var(--rx,8px));top:var(--ty)}
+#right .tools{flex-wrap:wrap;justify-content:flex-end;gap:5px;max-width:var(--tw,none)}
+#steer{left:calc(var(--sl) + 8px);top:var(--ty)}#steer2{right:calc(var(--sr) + var(--r2,8px));top:var(--ty)}
+.steer{bottom:auto}.steer button{border-radius:14px;background:#0b2f4d8c}.tv.duo #tvTip{display:none}
+#pause{position:absolute;right:calc(var(--sr) + 8px);top:calc(var(--st) + 3px);width:40px;height:var(--ph,36px);border-radius:12px;background:#4a2408cc;color:var(--gold);display:grid;place-items:center;padding:0}#pause svg{width:20px;height:20px;fill:currentColor}
+#next{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--st) + 5px);height:36px;border-radius:18px;padding:0 16px;font-weight:800;box-shadow:0 0 0 3px #fff6db}
+.hud .tools button{display:flex!important;align-items:center;justify-content:center;gap:2px;font-size:16px!important}.hud .tools button[hidden]{display:none!important}.hud .tools img{height:min(34px,calc(var(--bh,44px) - 4px))!important;width:auto!important}
+@media(max-height:360px){.low .boss{height:44px}}
+.hud .gun img{display:none!important}
+.way{gap:4px}.low .way i{padding:0 6px;font-size:14px}.nar .way{flex-wrap:wrap}
+.tv .hud button{--bh:46px}#tvTip{max-width:150px;font-size:13px!important;line-height:1.2}
 .tv .steer{display:none}
 .tv #card button:focus{outline:6px solid #1f6fd6;outline-offset:2px}
 </style>
 <script>
-(()=>{const B='2612-0015';fetch('ban.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():B).then(v=>{v=v.trim();if(v&&v!==B&&v.length<20&&sessionStorage.getItem('daovang.ban')!==v){sessionStorage.setItem('daovang.ban',v);location.replace(location.pathname+'?v='+encodeURIComponent(v))}}).catch(()=>{})})();
+(()=>{const B='2612-0935';fetch('ban.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():B).then(v=>{v=v.trim();if(v&&v!==B&&v.length<20&&sessionStorage.getItem('daovang.ban')!==v){sessionStorage.setItem('daovang.ban',v);location.replace(location.pathname+'?v='+encodeURIComponent(v))}}).catch(()=>{})})();
 </script>
 </head>
 <body>
 <canvas id="cv" aria-label="Khu mỏ: chạm để thả móc"></canvas>
 <div id="probe"></div>
+<button id="pause" aria-label="Tạm dừng" hidden><svg viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg></button>
+<button id="next" hidden>Qua màn ▸</button>
 <div class="hud" id="left" hidden>
- <button id="pause" aria-label="Tạm dừng"><svg viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg></button>
- <button id="helpIn" aria-label="Hướng dẫn">?</button>
  <span id="tvTip">Quay lại: tạm dừng, xem hướng dẫn</span>
- <button id="next" hidden>Qua màn</button>
  <span class="tools" id="toolsB"></span>
 </div>
 <div class="hud" id="right" hidden>
@@ -180,9 +192,10 @@ const GOODS=[
  {id:'book',name:'Sách đá quý',tip:'Đá bán giá gấp 4',base:40},
  {id:'pol',name:'Nước đánh bóng',tip:'Kim cương thêm $300',base:150}
 ];
+const seaGoal=n=>{let t=0;for(let i=1;i<=n;i++)t+=1120-600*Math.exp((1-i)/3.7)+15*Math.max(0,i-20);return t};
 const goalOf=n=>{let g=650;for(let i=2;i<=n;i++)g+=Math.min(545+270*(i-2),2165);return g};
-const DIFF=['Thường','Khó','Rất khó','Bậc thầy'],DMUL=[1,1.15,1.3,1.5];
-const goalFor=(n,d=g&&g.diff||0)=>sea?Math.round(goalOf(n)*DMUL[d]*(duo===1?1.6:1)/10)*10:goalOf(n);
+const DIFF=['Thường','Khó','Rất khó','Bậc thầy'],DMUL=[1,1.2,1.2,1.2],OVER=[.36,.45,.5,1]; // OVER: phần tiền dư cộng thêm vào mục tiêu màn sau
+const goalFor=(n,d=g&&g.diff||0)=>sea?Math.round(seaGoal(n)*DMUL[d]*(duo===1?1.6:1)/10)*10:goalOf(n);
 
 /* ---------- Trạng thái ---------- */
 let W=540,H=960,S=1,dpr=1,top_=118,gy=128,ins={t:0,r:0,b:0,l:0},bg=null,sprites={};
@@ -301,15 +314,27 @@ function layout(){
  const land=w>h;if(land){H=560;W=H*w/h}else{W=540;H=W*h/w}
  S=w/W;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
  const p=getComputedStyle($('probe'));ins={t:parseFloat(p.paddingTop)/S||0,r:parseFloat(p.paddingRight)/S||0,b:parseFloat(p.paddingBottom)/S||0,l:parseFloat(p.paddingLeft)/S||0};
- top_=ins.t+(sea?(land?140:232):118);gy=top_+12;sprites={};
- for(const i of['left','right'])$(i).style.top=(gy*S+10)+'px';
+ {const free=(W/2-375-Math.max(ins.l,ins.r))*S;hud=!sea?'mo':!land?'doc':S>=1&&free<104?'hang':'ben';hudW=free;top_=ins.t+(!sea?118:!land?240:TV||S>=1&&hud==='ben'?140:168)}gy=top_+12;sprites={};
+ hudPos();
  paintBg();if(g)g.items.forEach(place)}
+// Thanh điều khiển: chữ ở hai góc trên, nút ngay dưới chữ, hai bên thuyền ('ben'); iPad ngang dồn một hàng trên đầu thuyền ('hang'); màn dọc ('doc')
+let hud='ben',hudW=110,hx={l:0,r:0};
+function hudPos(){const R=document.documentElement.style,v=(k,x)=>R.setProperty('--'+k,typeof x==='number'?Math.round(x)+'px':x),t0=ins.t*S,rows=(top_-ins.t)*S;let bw,bh,ty=t0+58*S;hx={l:0,r:46/S};v('rx',8);v('r2',8);v('tw','none');v('ph',clamp(58*S-6,28,40));
+ if(hud==='ben'){bw=clamp((hudW-6)/2,36,56);const h=rows-58*S-4;bh=duo?clamp(h/2-3,34,48):clamp(h,40,60);v('tw',2*bw+6)}
+ else if(hud==='doc'){bw=duo?44:48;bh=clamp(40*S,40,54)}
+ else if(hud==='hang'){bw=50;bh=44;ty=t0+4;hx.l=2*bw/S+16/S;hx.r=46/S+(duo?2*bw+10:0)/S;v('r2',54);v('rx',54+(duo?2*bw+10:0)+(vs()?120:92)*S)}
+ else{bw=58;bh=44;ty=innerWidth<600&&!rot?gy*S+8:t0+5;v('rx',innerWidth<600&&!rot?8:54+92*S)}
+ v('bw',bw);v('bh',bh);v('ty',ty);
+ // hai người: nút đồ nghề nằm cạnh hoặc dưới nút lái của đội mình
+ const L=$('left').style,Q=$('right').style;L.left=L.top=Q.top='';
+ if(hud==='mo')L.top=`${t0+58*S}px`;
+ if(duo){if(hud==='ben')L.top=Q.top=ty+bh+5+'px';else if(hud==='doc')L.top=Q.top=ty+bh+5+'px';else L.left=`calc(var(--sl) + ${2*bw+16+120*S}px)`}
+ else if(sea&&!TV&&hud!=='hang')few()}
+// một người: từ 3 món trở lên thì xếp hai hàng thấp cho vừa khoảng trống bên thuyền
+function few(){if(!sea||duo||hud!=='ben')return;const n=[...$('toolsA').children].filter(b=>!b.hidden).length,h=(top_-ins.t)*S-58*S-4;$('right').style.setProperty('--bh',Math.round(n>2?clamp(h/2-3,34,48):clamp(h,40,60))+'px')}
 function place(it){
  if(sea){const r=KIND[it.k].r,sp=Math.min(W-ins.l-ins.r,1000);it.y=clamp(gy+it.ny*(H-ins.b-gy),gy+80+r,H-ins.b-r-6);it.x=W/2+clamp((it.nx-.5)*sp,r+6-sp/2,sp/2-r-6);
-  // đồ ở đáy: dồn sang phải để không nằm dưới hai nút lái thuyền
-  const a=W/2-sp/2,lo=Math.max(a,ins.l+176/S),hi=duo?Math.min(a+sp,W-ins.r-176/S):a+sp;if(!it.sp&&!it.vac&&(lo>a||hi<a+sp)&&it.y+r>H-ins.b-88/S)it.x=it.fix?clamp(it.x,lo+r,hi-r):lo+r+(it.x-a-r)/(sp-2*r)*(hi-lo-2*r); // fix: bàn xếp tay, chỉ dời món bị nút che
-  // không để đồ khuất dưới hàng nút phía trên
-  const tb=gy+78/S;if(!it.sp&&!it.vac&&it.y-r<tb&&(it.x+r>W-ins.r-330/S||it.x-r<ins.l+(duo?450:TV?330:142)/S))it.y=tb+r;return}
+  return}
  const r=KIND[it.k].r,span=Math.min(W-ins.l-ins.r,1000);
  it.y=clamp(gy+it.ny*(H-ins.b-gy),gy+90+r,H-ins.b-r-6);
  const lim=Math.min(span/2-r-6,(it.y-top_)*Math.tan(REACH));
@@ -417,20 +442,21 @@ function render(){
  if(g&&mode!=='menu'&&hdBack?.mode!=='menu'){
   const l=ins.l+14,r=W-ins.r-14,y=ins.t,ink=sea&&zone===2?'#ffe9b0':'#6b3208',low=g.time<=10,red=low&&clock%1<.5?'#e01a0a':'#c2410c';
   const chain=(p,x,yy,s=1)=>{if(p.combo){const k=p.combo.k,q=sprite(k,KIND[k].r);cx.drawImage(q.o,x-q.w/2,yy-q.w/2,q.w,q.w);label('x'+p.combo.n,x+s*18,yy+8,22,'#1f7a22',s>0?'left':'right')}};
+  const lx=l-6+hx.l,rx=r+8-hx.r;
   if(vs()){
-   label(team[0],l,y+38,21,'#c2301c');label('$'+Math.round(pl[0].shown),l,y+72,31,'#1f7a22');chain(pl[0],l+13,y+98);
-   label(team[1],r,y+38,21,'#1d5fb8','right');label('$'+Math.round(pl[1].shown),r,y+72,31,'#1f7a22','right');chain(pl[1],r-13,y+98,-1);
-   label(Math.ceil(g.time),W/2,y+42,low?40:35,red,'center');label(`Hiệp ${g.round}: ${g.wins[0]} – ${g.wins[1]}`,W/2,y+66,18,'#6b3208','center')}
+   label(team[0],lx,y+24,18,'#c2301c');label('$'+Math.round(pl[0].shown),lx,y+51,25,'#1f7a22');chain(pl[0],lx+118,y+30);
+   label(team[1],rx,y+24,18,'#1d5fb8','right');label('$'+Math.round(pl[1].shown),rx,y+51,25,'#1f7a22','right');chain(pl[1],rx-112,y+30,-1);
+   label(Math.ceil(g.time),W/2,y+34,low?36:31,red,'center');label(`Hiệp ${g.round}: ${g.wins[0]} – ${g.wins[1]}`,W/2,y+56,17,'#6b3208','center')}
   else{
-  label('Tiền',l,y+42,21,ink,'left',0);label('$'+Math.round(shown),l+54,y+43,29,'#1f7a22');
-  label('Mục tiêu',l,y+72,17,ink,'left',0);label('$'+g.goal,l,y+102,29,'#c2410c');
-  label('Giờ',r-50,y+42,21,ink,'right',0);label(Math.ceil(g.time),r,y+43,low?34:29,red,'right');
-  label('Màn',r-50,y+94,21,ink,'right',0);label(g.level,r,y+95,29,'#c2410c','right');
-  if(sea||egg)pl.slice(0,duo?2:1).forEach((p,i)=>chain(p,l+138+i*62,y+94))}}}
+  label('$'+Math.round(shown),lx,y+28,27,'#1f7a22');label('Cần $'+g.goal,lx,y+52,19,'#c2410c');
+  label('Giờ',rx-40,y+27,18,ink,'right',0);label(Math.ceil(g.time),rx,y+28,low?31:27,red,'right');
+  label('Màn',rx-40,y+51,18,ink,'right',0);label(g.level,rx,y+52,22,'#c2410c','right');
+  if(g.mis&&g.got<g.mis.need){const w=g.mis.need*36,ic=sprite(g.mis.k,KIND[g.mis.k].r);for(let i=0;i<g.mis.need;i++){cx.globalAlpha=i<g.got?1:.35;cx.drawImage(ic.o,W/2-w/2+i*36-9,y-9,54,54)}cx.globalAlpha=1}
+  if(sea||egg)pl.slice(0,duo?2:1).forEach((p,i)=>chain(p,hud==='ben'?lx+128:lx+138+i*62,y+20+(hud==='ben'?i*32:0)))}}}
 
 /* ========== THẾ GIỚI BIỂN: bốn người cùng ngồi thuyền vớt kho báu ========== */
 Object.assign(KIND,{
- fs1:{r:18,v:30,k:.85}, fs2:{r:24,v:80,k:.65}, fs3:{r:38,v:200,k:.36},
+ fs1:{r:18,v:25,k:.85}, fs2:{r:24,v:80,k:.65}, fs3:{r:38,v:125,k:.36},
  coi:{r:22,v:100,k:.6}, cro:{r:25,v:300,k:.5}, prl:{r:26,v:400,k:.6}, che:{r:46,v:500,k:.16},
  btl:{r:24,v:0,k:.6}, boo:{r:23,v:5,k:.5}, anc:{r:40,v:15,k:.15}, min:{r:27,v:2,k:.8},
  jel:{r:25,v:0,k:1,bad:1}, wha:{r:58,v:0,k:1,bad:1}
@@ -502,7 +528,7 @@ function paintSea(c){
  c.restore()}
 const pick2=(R,a)=>a[R()*a.length|0];
 /* ---------- Bốn vùng biển, vật phẩm và kẻ địch riêng từng vùng ---------- */
-const PER=5; // mỗi vùng 5 màn, màn cuối là trùm
+const PER=10; // mỗi vùng 10 màn: màn 5 là trùm, màn 10 là nhiệm vụ
 const ZONES=[
  {name:'Bahamas',sky:['#58b5ee','#d5f1fb'],sea:['#2fb4d8','#1583b5','#0b3a6b'],top:'#35bbdc',far:'#0f5a8a80',mid:'#0c4a74b0',sand:'#d9b877',sand2:'#c29c5a',coral:1,
   loot:['prl','cro'],fill:['prl','cro','fs3'],junk:['anc','boo'],foes:{jel:1,wha:1,sha:.6},boss:'kra',bossName:'Bạch tuộc khổng lồ'},
@@ -512,10 +538,10 @@ const ZONES=[
   loot:['bel','saf'],fill:['bel','saf','cro'],junk:['anc','boo'],foes:{gho:1.6,sha:1,jel:1},boss:'cap',bossName:'Thuyền trưởng ma'},
  {name:'Atlantis',sky:['#ff9d5c','#ffe3a8'],sea:['#2bb8b0','#1b6fa0','#2b2468'],top:'#4fd0c4',far:'#3a3a9060',mid:'#2d2a78a0',sand:'#cbb27a',sand2:'#a8905c',coral:.8,
   loot:['tri','vas'],fill:['tri','vas','prl'],junk:['anc','boo'],foes:{squ:1,sha:1,gho:1,jel:1},boss:'dra',bossName:'Rồng biển'}];
-const zoneOf=n=>((n-1)/PER|0)%4, isBoss=n=>n%PER===0;
+const zoneOf=n=>((n-1)/PER|0)%4, isBoss=n=>n%PER===5, isMis=n=>n%PER===0;
 let zone=0;const setZone=z=>{if(z!==zone){zone=z;if(bg)paintBg()}};
 Object.assign(KIND,{
- gmr:{r:15,v:120,k:.9},gmg:{r:15,v:120,k:.9},gmb:{r:15,v:120,k:.9},gmy:{r:15,v:120,k:.9},
+ gmr:{r:15,v:100,k:.9},gmg:{r:15,v:100,k:.9},gmb:{r:15,v:100,k:.9},gmy:{r:15,v:100,k:.9},
  crys:{r:32,v:350,k:.42},ice:{r:36,v:10,k:.2},bel:{r:27,v:350,k:.45},saf:{r:33,v:480,k:.24},tri:{r:32,v:450,k:.5},vas:{r:27,v:280,k:.6},
  sha:{r:46,v:0,k:1,bad:1},wal:{r:42,v:0,k:1,bad:1},gho:{r:30,v:0,k:1,bad:1},squ:{r:34,v:0,k:1,bad:1},
  kra:{r:78,v:0,k:1,bad:1},wlk:{r:80,v:0,k:1,bad:1},cap:{r:72,v:0,k:1,bad:1},dra:{r:80,v:0,k:1,bad:1}});
@@ -625,20 +651,21 @@ const vs=()=>duo===2, team=['Đội đỏ','Đội xanh'];
 const cash=()=>vs()?me.money:g.money;
 const addCash=v=>{if(vs())me.money=Math.max(0,me.money+v);else g.money=Math.max(0,g.money+v)};
 const buffs=()=>vs()?me.buff:g.buff, bombs=()=>vs()?me.dyn:g.dyn, addBomb=n=>{vs()?me.dyn+=n:g.dyn+=n};
+const fee=(a,b)=>Math.round(a+b*g.level*(vs()?1:.45)); // tiền bị trộm, bị phạt
 const held=i=>pl.some(p=>p.hook.it===i);
 const each=f=>{const m=me;for(const p of duo?pl:[pl[0]]){use(p);f(p)}use(m)};
 const as=(i,f)=>{const m=me;use(pl[i]);try{f()}finally{use(m)}};
 const foeMul=()=>[1,1.25,1.5,1.8][g&&g.diff||0];
 const tipAt=()=>[HX()+Math.sin(hook.a)*hook.len,HY()+Math.cos(hook.a)*hook.len];
 function letGo(back){ // rơi đồ: back = đồ nằm lại chỗ đó
- const h=hook.it;hook.it=null;if(!h)return;if(!back){g.items=g.items.filter(i=>i!==h);return}
+ const h=hook.it;hook.it=null;if(!h)return;if(!back&&!isMisK(h.k)){g.items=g.items.filter(i=>i!==h);return}
  [h.x,h.y]=tipAt();h.nx=.5+(h.x-W/2)/Math.min(W-ins.l-ins.r,1000);h.ny=(h.y-gy)/(H-ins.b-gy)}
 function clampBoat(){boat.x=clamp(boat.x,-boatLim(),boatLim());if(duo){const o=pl[1-me.i].boat.x,q=HULL()*2+8;boat.x=me.i?Math.max(boat.x,o+q):Math.min(boat.x,o-q);boat.x=clamp(boat.x,-boatLim(),boatLim())}}
 function ink(x,y){g.ink.push({x,y,t:4.5});say('Phun mực!',x,y-40,'#3a1450');tone(120,.4,'sawtooth',.08,0,60)}
 function bump(it,down){ // móc (hoặc đồ đang kéo) chạm kẻ địch; trả về true nếu có tác dụng
  const n=g.level,it2=hook.it,big=['wha','sha','wal','ske'].includes(it.k);
  if(it.k==='jel'){if(buffs().glove)return false;zap(it);return true}
- if(it.k==='gho'){if(down||it.al<.45||buffs().arm)return false;it.cd=5;const v=Math.min(cash(),20+n*8);if(!v)return false;addCash(-v);say('Ma trộm $'+v,it.x,it.y-40);sfx.dull();sync();return true}
+ if(it.k==='gho'){if(down||it.al<.45||buffs().arm)return false;it.cd=5;const v=Math.min(cash(),fee(20,8));if(!v)return false;addCash(-v);say('Ma trộm $'+v,it.x,it.y-40);sfx.dull();sync();return true}
  if(it.k==='squ'){it.cd=6;ink(it.x,it.y);if(down)hook.s='up';return true}
  if(down){hook.s='up';it.cd=1.5;
   if(it.k==='ske'&&it.loot){const o={k:it.loot,x:it.x,y:it.y,nx:.5,ny:.5};it.loot=0;it.cd=5;g.items.push(o);hook.it=o;sfx.grab();say('Lấy lại được!',it.x,it.y-46,'#1f8a24')}
@@ -646,8 +673,8 @@ function bump(it,down){ // móc (hoặc đồ đang kéo) chạm kẻ địch; t
   return true}
  if(!it2||!big)return false;it.cd=4;
  if(it.k==='wal'){letGo(1);hook.stun=.4;say('Hải mã húc rơi đồ!',it.x,it.y-55)}
- else if(it.k==='ske'){if(it.loot)return false;it.loot=it2.k;letGo();say('Bộ xương giật mất!',it.x,it.y-50)}
- else{letGo();say(it.k==='sha'?'Cá mập đớp mất!':'Cá voi nuốt mất!',it.x,it.y-60)}
+ else if(it.k==='ske'&&!isMisK(it2.k)){if(it.loot)return false;it.loot=it2.k;letGo();say('Bộ xương giật mất!',it.x,it.y-50)}
+ else{const m=isMisK(it2.k);letGo();say(m?'Bị húc rơi lại!':it.k==='sha'?'Cá mập đớp mất!':'Cá voi nuốt mất!',it.x,it.y-60)}
  tone(200,.4,'sine',.2,0,70);sync();return true}
 function hitBoss(n){const b=g.boss;if(!b||b.inv>0)return;b.hp-=n;b.inv=.9;shake=.5;burst(b.x,b.y,18,['#fff','#ffd75e','#ff9a4a'],220);tone(220,.2,'square',.12,0,90);
  if(b.hp>0)return say('Trúng rồi!',b.x,b.y-90,'#1f8a24');
@@ -657,7 +684,7 @@ function bossStep(dt){const b=g.boss;if(!b)return;b.inv-=dt;b.t+=dt;const lim=Ma
  b.y=gy+(H-ins.b-gy)*(.46+.13*Math.sin(b.t*.8));
  if((b.at-=dt)<=0){b.at=rnd(3.4,5.4)/foeMul();g.shots.push({x:b.x,y:b.y-KIND[b.k].r*.7,z:zone});tone(320,.25,'triangle',.12,0,640)}}
 function shotStep(dt){for(const s of g.shots){s.y-=175*dt;if(s.y>top_+4)continue;s.dead=1;burst(s.x,top_,14,['#fff','#bfeaf7'],170);
-  each(()=>{if(Math.abs(s.x-HX())<HULL()+6){if(buffs().arm)return say('Giáp chặn đòn!',HX(),top_-120,'#1f8a24');const v=Math.min(cash(),30+g.level*8);addCash(-v);hook.stun=Math.max(hook.stun||0,.9);shake=.6;sfx.dull();say('Trúng đòn! -$'+v,HX(),top_-120);sync()}})}
+  each(()=>{if(Math.abs(s.x-HX())<HULL()+6){if(buffs().arm)return say('Giáp chặn đòn!',HX(),top_-120,'#1f8a24');const v=Math.min(cash(),fee(30,8));addCash(-v);hook.stun=Math.max(hook.stun||0,.9);shake=.6;sfx.dull();say('Trúng đòn! -$'+v,HX(),top_-120);sync()}})}
  g.shots=g.shots.filter(s=>!s.dead)}
 function foeStep(dt){for(const it of g.items){if(it.cd>0)it.cd-=dt;
   if(it.fl>0){it.fl-=dt;it.cd=Math.max(it.cd||0,.1);it.x+=it.d*it.sp*5*dt;if(Math.abs(it.x-W/2)>W/2+300)it.x=W/2+Math.sign(it.x-W/2)*(W/2+300);if(it.fl<=0)it.d=-Math.sign(it.x-W/2)||1;continue}
@@ -665,7 +692,7 @@ function foeStep(dt){for(const it of g.items){if(it.cd>0)it.cd-=dt;
   if(it.k==='sha'){let to=null;if(!(it.cd>0))for(const p of pl){if(!p.hook.it)continue;const x=W/2+p.boat.x+Math.sin(p.hook.a)*p.hook.len,y=HY()+Math.cos(p.hook.a)*p.hook.len;if(Math.hypot(x-it.x,y-it.y)<230)to=[x,y]}
    if(to){if(Math.abs(to[0]-it.x)>20)it.d=Math.sign(to[0]-it.x);it.y=clamp(it.y+clamp(to[1]-it.y,-1,1)*70*dt,gy+50,H-60)}else it.y+=clamp(it.by-it.y,-1,1)*40*dt}}}
 function useVac(){if(mode!=='play'||!sea||!g.buff.vac)return;
- const L=g.items.filter(i=>!KIND[i.k].bad&&!JUNK.includes(i.k)&&!held(i)&&!i.vac).sort((a,b)=>KIND[b.k].v-KIND[a.k].v).slice(0,4);if(!L.length)return;
+ const L=g.items.filter(i=>!KIND[i.k].bad&&!JUNK.includes(i.k)&&!isMisK(i.k)&&!held(i)&&!i.vac).sort((a,b)=>KIND[b.k].v-KIND[a.k].v).slice(0,4);if(!L.length)return;
  g.buff.vac=0;L.forEach((i,j)=>{i.vac={t:-j*.22,x:i.x,y:i.y,p:me.i};i.sp=0});say('Máy hút!',HX(),top_-120,'#1f8a24');tone(90,1.6,'sawtooth',.08,0,420);sync()}
 function vacStep(dt){for(const i of[...g.items])if(i.vac){const q=i.vac;q.t+=dt/.9;const e=clamp(q.t,0,1)**2;as(q.p,()=>{i.x=q.x+(HX()-q.x)*e+Math.sin(q.t*14)*8*(1-e);i.y=q.y+(top_-20-q.y)*e;if(q.t>=1){g.items=g.items.filter(o=>o!==i);gain(i)}})}}
 function useCan(){if(mode!=='play'||!sea||!g.buff.can)return;g.buff.can=0;shake=1;sfx.boom();
@@ -678,7 +705,7 @@ function seaWorld(dt){
  const p=g.pir;if(!p){if(g.level>1&&!g.boss&&(g.pt-=dt)<=0){const side=pick([-1,1]),x=W/2+side*(W/2+70);as(duo&&side>0?1:0,()=>{g.pir={side,x,sp:Math.max(12,((x-HX())*side-HULL()-48)/8)}});sfx.warn();say('Cướp biển tới!',W/2+side*W*.3,top_-128);sync()}}
  else if(p.away){p.x+=p.side*170*dt;if(Math.abs(p.x-W/2)>W/2+90){g.pir=null;g.pt=rnd(12,20);sync()}}
  else as(duo&&p.side>0?1:0,()=>{const edge=HX()+p.side*(HULL()+48);p.x-=p.side*p.sp*dt;
-  if((p.x-edge)*p.side<=0){p.away=1;if(buffs().arm){p.loot=0;say('Giáp chặn cướp!',HX(),top_-120,'#1f8a24');return sync()}p.loot=Math.min(cash(),40+g.level*20);addCash(-p.loot);sfx.dull();sync()}})}
+  if((p.x-edge)*p.side<=0){p.away=1;if(buffs().arm){p.loot=0;say('Giáp chặn cướp!',HX(),top_-120,'#1f8a24');return sync()}p.loot=Math.min(cash(),fee(40,20));addCash(-p.loot);sfx.dull();sync()}})}
 function seaStep(dt){
  if(hook.s==='swing'){if(me.auto){if(!boat.key)boat.key=me.i?-1:1;const x=boat.x;boat.x+=boat.key*110*dt;clampBoat();if((boat.x-x)*boat.key<=0||(me.i?boat.x<HULL()*.6&&boat.key<0:boat.x>-HULL()*.6&&boat.key>0))boat.key=-boat.key}
   else if(boat.key)boat.x+=boat.key*260*(buffs().rac?1.5:1)*(buffs().arm?.7:1)*dt}
@@ -713,14 +740,15 @@ Object.assign(DRAW,{
  crw(c,r){DRAW.cro(c,r);DRAW.gmr(c,r*.27)}
 });
 /* ---------- Cửa hàng biển: mỗi lần bày 4 món, mỗi vùng một người bán ---------- */
-const HINTS={1:'Kéo liền các viên ngọc cùng màu để được thưởng chuỗi. Tránh sứa.',2:'Màn sau có cá voi. Đồ đang kéo mà chạm nó là mất.',3:'Màn sau có mìn. Chạm vào là đồ ở gần nổ theo.',4:'Màn sau đủ ba màu ngọc. Giữ được chuỗi thì vương miện rất đáng tiền.'};
 const THANKS=['Chọn khéo đấy!','Món này đi biển là hợp nhất.','Chúc cả thuyền đầy ắp kho báu!','Dùng tốt thì lần sau ghé lại nhé.'];
-const hintFor=n=>isBoss(n)?`Màn sau gặp ${ZONES[zoneOf(n)].bossName}. Tăng lực thì móc trúng đau gấp đôi, pháo trừ 3 máu.`:HINTS[n]||TIP[zoneOf(n)];
+const story=n=>STORY[zoneOf(n)][(n-1)%PER];
+const hintFor=n=>isBoss(n)?`Tăng lực thì móc trúng ${ZONES[zoneOf(n)].bossName} đau gấp đôi, pháo trừ 3 máu.`:story(n)[1];
+const nameFor=n=>isBoss(n)?'Trùm '+ZONES[zoneOf(n)].bossName:story(n)[0];
 const stock4=()=>goods().map((p,i)=>i).filter(i=>!save.buff[goods()[i].id]).sort(()=>Math.random()-.5).slice(0,4).sort((a,b)=>a-b);
-const way=n=>`<div class="way" aria-label="Màn ${(n-1)%PER+1} trên ${PER} của vùng">${Array.from({length:PER},(_,i)=>{const k=(n-1)%PER;return`<i class="${i<k?'ok':i===k?'now':''}">${i<k?'✓':i===PER-1?'Trùm':i+1}</i>`}).join('')}</div>`;
+const way=n=>`<div class="way" aria-label="Màn ${(n-1)%PER+1} trên ${PER} của vùng">${Array.from({length:PER},(_,i)=>{const k=(n-1)%PER;return`<i class="${i<k?'ok':i===k?'now':''}">${i<k?'✓':i===4?'Trùm':i===PER-1?'★':i+1}</i>`}).join('')}</div>`;
 const MULT=[1,2,3,4],START_DYN=[10,3,1,1];
 function pickDiff(){mode='ready';
- card(`<h2>Chọn độ khó</h2><div id="lv">${DIFF.map((t,i)=>`<button data-d="${i}" class="${i===cfg.diff?'go':''}"><b>${t}</b>Mục tiêu ${i?'cao hơn '+Math.round(DMUL[i]*100-100)+'%':'cơ bản'}<br>${START_DYN[i]} thuốc nổ, điểm cuối ×${MULT[i]}</button>`).join('')}</div>`,[['Quay lại',menu]],'wide')}
+ card(`<h2>Chọn độ khó</h2><div id="lv">${DIFF.map((t,i)=>`<button data-d="${i}" class="${i===cfg.diff?'go':''}"><b>${t}</b>Mục tiêu ${i?'cao hơn '+Math.round(DMUL[i]*100-100)+'%':'cơ bản'}<br>Dư $100, màn sau thêm $${OVER[i]*100|0}<br>${START_DYN[i]} thuốc nổ, điểm cuối ×${MULT[i]}</button>`).join('')}</div>`,[['Quay lại',menu]],'wide')}
 function tally(end){mode='lost';const m=MULT[g.diff||0],sc=g.money*m,again=['Chơi mới',pickDiff,!end],home=['Về màn hình đầu',menu];
  card(`<h2>${end?'Hoàn thành hành trình!':'Tổng kết chuyến đi'}</h2><img class="fam" src="${crewPic(end?{cheer:1}:{})}" alt=""><table id="sum"><tr><td>Tiền kiếm được</td><td>$${g.money}</td></tr><tr><td>Hệ số mức ${DIFF[g.diff||0]}</td><td>×${m}</td></tr><tr><td>Điểm cuối</td><td>${sc}</td></tr></table><p>${sc>=best?'Kỷ lục mới!':'Kỷ lục: '+best}</p>`,end?[['Đi tiếp vòng nữa',end,1],home]:[again,home])}
 /* ---------- Tạo màn biển ---------- */
@@ -757,13 +785,182 @@ const HAND=[[
   'che 13 95,prl 25 92,cro 9 68,che 87 95,prl 75 92,cro 91 68,min 44 92,min 56 92,A 16 46,A 22 54,A 28 62,B 84 46,B 78 54,B 72 62,btl 36 90,coi 64 90,fs2 46 30,fs1 56 34,fs3 50 72,jel 50 80,wha 50 40',
   // Vòng cung ngọc ôm lấy trùm
   'A 8 46,A 12 62,A 20 76,C 30 86,C 40 92,C 60 92,C 70 86,B 80 76,B 88 62,B 92 46,che 50 95,prl 24 95,prl 78 95,cro 10 92,coi 91 92,btl 36 72,anc 64 70,fs2 42 30,fs2 58 34,fs1 26 32,jel 50 78,sha 50 58']]];
-const handOf=n=>!vs()&&HAND[zone]&&HAND[zone][n-1];
+/* Bàn 6 đến 10 vùng Bahamas và ba vùng còn lại: mỗi vùng 10 màn, mỗi màn 3 kiểu.
+   Viết tắt cụm: T tam giác, L hàng ngang, C cột, D hình thoi, U bậc thang xuống, N bậc thang lên, O vòng 6, V chữ V. M là vật nhiệm vụ của vùng. */
+HAND[0].push(
+ [ // 6. Đồng hồ chìm
+  'tim 50 60,O.A 50 60,che 18 95,cro 34 92,prl 66 92,che 84 95,L.B 20 40,L.C 80 40,anc 8 66,boo 92 70,fs2 34 50,fs1 66 36,btl 50 92,jel 32 72,jel 70 70,wha 50 36',
+  'tim 10 88,C.A 26 50,C.B 50 50,C.C 74 50,che 38 95,che 64 95,prl 88 90,cro 50 88,anc 18 72,fs3 86 48,fs2 12 40,fs1 62 34,coi 76 92,jel 38 56,sha 50 66',
+  'tim 90 88,U.A 20 48,N.B 76 48,che 50 95,prl 36 90,cro 64 90,anc 50 74,T.C 50 48,coi 14 90,btl 78 86,fs2 36 34,fs2 64 34,boo 26 92,jel 50 62,wha 50 40'],
+ [ // 7. Đàn sứa
+  'jel 20 50,jel 40 62,jel 60 50,jel 80 62,T.A 30 80,T.B 70 80,C.C 50 46,che 12 95,che 88 95,prl 50 90,cro 30 94,cro 70 94,fs1 30 34,fs1 70 34,btl 50 72,sha 50 40',
+  'L.A 16 72,L.A 50 72,L.B 84 72,jel 16 54,jel 50 54,jel 84 54,che 34 95,prl 66 92,cro 50 92,tim 90 92,coi 10 92,fs3 34 42,fs2 66 40,anc 33 74,wha 50 34',
+  'O.A 26 60,O.B 74 60,jel 26 60,jel 74 60,jel 50 46,che 50 95,prl 40 80,cro 60 80,coi 10 93,coi 90 93,btl 50 66,fs2 50 34,fs1 12 36,sha 50 72'],
+ [ // 8. Vực cá mập
+  'sha 50 45,sha 50 70,V.A 50 52,che 14 95,che 32 95,prl 50 92,cro 68 93,cro 86 93,T.B 14 48,T.C 86 48,min 24 74,min 76 74,fs3 36 36,btl 50 74,boo 60 90,jel 88 70',
+  'sha 50 50,sha 50 75,C.A 10 60,C.B 90 60,D.C 50 50,che 26 95,che 74 95,prl 40 90,prl 60 90,anc 28 64,anc 72 64,fs2 28 40,fs2 72 40,cro 50 78,tim 50 94,jel 38 74',
+  'sha 50 40,sha 50 62,U.A 16 54,U.B 42 54,U.C 68 54,che 90 95,prl 80 90,cro 14 90,che 40 95,min 56 84,min 26 84,fs3 88 44,fs1 54 34,btl 68 92,wha 50 34'],
+ [ // 9. Mê cung san hô
+  'anc 20 56,anc 40 72,anc 60 56,anc 80 72,che 10 95,che 50 95,che 90 95,L.A 20 38,L.B 60 38,T.C 40 56,T.A 80 54,prl 30 92,prl 70 92,cro 60 76,cro 20 76,min 50 82,tim 90 74,sha 50 48,jel 8 50',
+  'boo 12 50,boo 30 62,boo 48 50,boo 66 62,boo 84 50,D.A 21 48,D.B 57 46,D.C 92 68,che 24 95,che 62 95,prl 12 82,prl 48 88,cro 84 90,min 40 80,min 76 80,coi 94 92,fs3 38 36,jel 66 46,wha 50 36,sha 50 70',
+  'anc 50 48,min 38 62,min 62 62,anc 26 76,anc 74 76,che 50 95,prl 50 78,cro 38 90,cro 62 90,C.A 12 50,C.B 88 50,L.C 50 34,T.A 26 50,T.B 74 50,che 10 95,che 90 95,btl 26 92,jel 34 40,sha 50 56'],
+ [ // 10. Nhiệm vụ: gỡ lưới cho rùa
+  'M 14 60,M 38 78,M 62 78,M 86 60,che 50 95,T.A 26 46,T.B 74 46,L.C 50 56,prl 26 92,prl 74 92,cro 12 92,cro 88 92,min 50 76,tim 50 40,fs2 40 36,fs1 62 36,sha 50 50,sha 50 70,jel 26 66',
+  'M 10 88,M 36 52,M 64 52,M 90 88,anc 50 58,che 30 95,che 70 95,prl 50 92,C.A 14 50,C.B 86 50,T.C 50 40,min 24 76,min 76 76,tim 50 78,fs3 70 34,cro 58 94,sha 50 45,sha 50 66,jel 50 70',
+  'M 50 44,M 30 64,M 70 64,M 50 86,O.A 12 52,O.B 88 52,che 14 95,che 86 95,prl 34 92,cro 66 92,L.C 50 66,tim 78 86,min 38 80,fs2 30 36,fs2 70 36,wha 50 34,sha 50 60,jel 62 76']);
+HAND.push([ // ===== Bắc Cực =====
+ [ // 1. Mặt băng đầu tiên
+  'crys 50 92,T.A 22 52,T.B 78 52,ice 36 74,ice 64 74,che 16 95,che 84 95,L.C 50 46,coi 34 93,coi 66 93,fs2 40 34,fs1 64 34,btl 50 70,wal 50 60',
+  'V.A 30 50,V.B 70 50,crys 30 80,crys 70 80,ice 50 78,che 50 95,coi 12 92,cro 88 92,fs3 50 40,fs1 12 40,btl 14 72,wal 50 64',
+  'O.A 50 54,crys 50 54,che 26 95,che 74 95,ice 28 62,ice 72 62,T.B 12 50,T.B 88 50,cro 50 92,fs2 28 36,fs2 72 36,coi 10 92,wal 50 72'],
+ [ // 2. Hải mã canh cửa
+  'wal 30 60,wal 70 60,crys 30 88,crys 70 88,che 50 95,L.A 20 40,L.B 80 40,T.C 50 60,ice 12 76,ice 88 76,fs2 50 36,btl 10 93,coi 90 93,prl 50 78',
+  'crys 12 90,crys 38 90,crys 62 90,crys 88 90,ice 25 72,ice 50 72,ice 75 72,C.A 12 52,C.B 88 52,L.C 50 42,che 50 95,fs3 30 40,fs1 68 34,wal 50 58,wha 50 34',
+  'U.A 22 48,N.B 78 48,che 14 95,crys 34 90,cro 50 92,crys 66 90,che 86 95,ice 50 66,T.C 50 44,btl 26 78,coi 74 78,fs2 40 32,wal 40 76,wal 64 56'],
+ [ // 3. Mực phun mù
+  'squ 50 50,D.A 20 50,D.B 80 50,crys 50 88,che 32 95,che 68 95,ice 20 78,ice 80 78,T.C 50 64,cro 10 92,prl 90 92,min 40 78,fs2 34 36,fs1 66 36,btl 50 36,wal 60 60',
+  'squ 40 44,L.A 14 44,L.B 50 60,L.C 86 44,crys 14 90,crys 86 90,che 50 95,min 32 76,min 68 76,ice 50 78,prl 34 92,cro 66 92,fs3 32 50,btl 88 66,coi 12 66,wal 50 70',
+  'C.A 30 54,C.B 50 54,C.C 70 54,ice 40 54,ice 60 54,squ 50 38,crys 18 88,crys 82 88,che 36 95,che 64 95,min 50 82,cro 8 90,cro 92 90,fs2 14 42,fs2 86 42,tim 50 95,wal 20 66'],
+ [ // 4. Hang tinh thể
+  'crys 14 62,crys 32 78,crys 50 90,crys 68 78,crys 86 62,ice 32 56,ice 68 56,V.A 50 50,T.B 12 42,T.C 88 42,che 16 95,che 84 95,min 50 72,coi 34 95,btl 66 95,fs2 50 34,wal 50 64,squ 50 42',
+  'ice 20 50,ice 20 74,ice 80 50,ice 80 74,crys 8 62,crys 92 62,crys 50 90,O.A 50 56,cro 50 56,che 32 95,che 68 95,T.B 34 42,T.C 66 42,prl 10 92,prl 90 92,min 36 78,min 64 78,wal 50 74,wha 50 36',
+  'N.A 18 52,N.B 46 52,N.C 74 52,crys 30 74,crys 58 74,crys 88 74,che 12 95,che 44 95,che 74 95,ice 60 90,coi 92 93,min 30 92,fs3 88 38,fs1 34 34,btl 16 78,wal 40 60,squ 60 44'],
+ [ // 5. Vua hải mã
+  'che 14 95,crys 30 92,crys 50 92,crys 70 92,che 86 95,T.A 10 46,T.B 90 46,L.C 50 32,ice 22 70,ice 78 70,btl 8 76,coi 92 76,fs2 30 34,fs2 70 34,wal 50 78',
+  'crys 8 90,crys 24 90,che 42 95,che 60 95,crys 78 90,crys 92 90,C.A 8 52,C.B 92 52,T.C 50 34,ice 50 82,prl 32 78,cro 68 78,fs1 28 34,fs1 72 34,btl 14 72,squ 50 66',
+  'L.A 14 40,L.A 14 60,L.B 86 40,L.B 86 60,crys 50 90,che 28 95,che 72 95,cro 12 90,prl 88 90,crys 38 84,crys 62 84,fs3 50 32,ice 26 76,coi 74 78,wal 50 74'],
+ [ // 6. Đồng hồ đóng băng
+  'ice 42 60,ice 58 60,tim 50 74,crys 50 90,che 20 95,che 80 95,O.A 16 56,O.B 84 56,L.C 50 42,cro 36 92,prl 64 92,min 32 76,min 68 76,fs2 34 36,fs2 66 36,wal 50 50,squ 30 48',
+  'tim 8 90,tim 92 90,ice 16 78,ice 84 78,D.A 30 50,D.B 50 60,D.C 70 50,crys 34 88,crys 66 88,che 50 95,cro 22 92,cro 78 92,fs3 14 44,fs1 86 40,btl 50 40,wal 40 72,wal 62 40',
+  'U.A 24 46,U.B 50 46,U.C 76 46,tim 50 72,ice 36 74,ice 64 74,crys 12 88,crys 88 88,che 30 95,che 70 95,prl 50 92,min 20 72,fs2 10 40,coi 92 62,squ 50 56,wal 80 74'],
+ [ // 7. Đàn hải mã
+  'wal 20 52,wal 50 64,wal 80 52,T.A 20 74,T.B 50 46,T.C 80 74,crys 35 84,crys 65 84,che 12 95,che 50 95,che 88 95,ice 35 62,ice 65 62,cro 34 95,btl 66 95,fs2 34 36,fs1 66 36',
+  'V.A 22 48,V.B 50 48,V.C 78 48,wal 22 66,wal 78 66,wal 50 70,crys 22 82,crys 50 84,crys 78 82,che 36 95,che 64 95,prl 8 92,prl 92 92,ice 36 72,ice 64 72,tim 50 95',
+  'C.A 10 50,C.B 36 50,C.A 64 50,C.B 90 50,wal 24 58,wal 50 48,wal 76 58,L.C 50 76,che 24 95,che 76 95,crys 10 86,crys 90 86,crys 50 92,min 38 84,min 62 84,cro 36 95,fs3 50 34'],
+ [ // 8. Biển mực đen
+  'squ 24 44,squ 74 60,O.A 30 56,O.B 70 56,ice 50 60,crys 30 56,crys 70 56,che 14 95,che 50 95,che 86 95,prl 32 92,cro 68 92,min 50 78,T.C 50 42,tim 8 76,btl 92 76,wha 50 34',
+  'squ 50 42,squ 50 66,L.A 14 50,L.A 14 70,L.B 86 50,L.B 86 70,T.C 50 54,crys 34 78,crys 66 78,che 24 95,che 76 95,ice 34 58,ice 66 58,prl 50 92,cro 10 92,min 42 90,fs3 50 34,wal 50 76',
+  'N.A 20 54,U.B 80 54,D.C 50 56,squ 34 42,squ 66 42,che 34 95,che 66 95,crys 8 82,crys 50 88,crys 92 82,min 26 80,min 74 80,ice 38 72,ice 62 72,cro 16 94,cro 84 94,fs2 50 34,wal 20 72'],
+ [ // 9. Thung lũng băng trôi
+  'ice 10 46,ice 30 60,ice 50 46,ice 70 60,ice 90 46,T.A 20 48,T.B 40 48,T.C 60 48,T.A 80 48,crys 20 76,crys 50 72,crys 80 76,che 10 95,che 36 95,che 64 95,che 90 95,min 34 80,min 66 80,prl 50 92,wal 30 74,squ 70 42',
+  'ice 38 44,ice 38 64,ice 38 84,ice 62 44,ice 62 64,ice 62 84,C.A 50 48,crys 50 72,che 50 95,D.B 18 48,D.C 82 48,crys 12 78,crys 88 78,che 22 95,che 78 95,min 26 80,min 74 80,tim 8 94,wal 20 64,wal 80 64,squ 50 36',
+  'V.A 26 50,V.B 74 50,ice 26 70,ice 74 70,ice 50 56,crys 26 86,crys 74 86,crys 50 74,che 10 95,che 40 95,che 60 95,che 90 95,L.C 50 38,min 38 74,min 62 74,prl 10 70,cro 90 70,squ 50 48,wal 40 60,wal 64 70'],
+ [ // 10. Nhiệm vụ: hải cẩu con kẹt băng
+  'M 12 74,M 36 58,M 64 58,M 88 74,ice 24 64,ice 76 64,crys 50 88,che 26 95,che 74 95,V.A 50 46,T.B 12 48,T.C 88 48,tim 50 70,cro 40 93,cro 60 93,min 36 80,fs2 34 36,wal 24 80,wal 70 46,squ 50 60',
+  'M 50 50,M 22 86,M 50 82,M 78 86,O.A 18 54,O.B 82 54,ice 36 70,ice 64 70,che 36 95,che 64 95,crys 8 86,crys 92 86,L.C 50 36,tim 34 50,min 66 52,fs3 34 34,wal 50 66,wal 24 70,squ 70 40',
+  'M 10 56,M 30 82,M 70 82,M 90 56,D.A 32 48,D.B 68 48,ice 50 58,crys 50 76,che 14 95,che 50 95,che 86 95,T.C 50 40,min 20 74,min 80 74,tim 88 78,prl 40 90,fs2 14 36,wal 50 90,wal 60 66,squ 34 62']],
+[ // ===== Xác tàu Titanic =====
+ [ // 1. Boong tàu
+  'mon 50 82,T.A 20 50,T.B 80 50,tab 34 90,chr 66 90,che 14 95,che 86 95,L.C 50 46,cup 34 66,cup 66 66,btl 50 64,fs2 34 36,fs1 66 36,ske 50 74',
+  'V.A 26 52,V.B 74 52,mon 26 82,mon 74 82,tab 50 88,che 50 72,cup 10 92,cup 90 92,chr 40 60,fs2 50 38,btl 60 60,coi 12 66,ske 40 78',
+  'O.A 50 58,mon 50 58,tab 20 86,tab 80 86,nek 34 92,nek 66 92,che 50 95,T.B 14 48,T.B 86 48,chr 32 60,cup 70 62,fs1 34 34,btl 8 72,ske 66 76'],
+ [ // 2. Bộ xương thức giấc
+  'ske 30 62,ske 70 62,nek 14 86,nek 50 90,nek 86 86,mon 32 86,mon 68 86,C.A 14 50,C.B 86 50,L.C 50 48,tab 50 72,che 32 70,chr 68 74,fs2 34 36,btl 62 38,cup 8 95',
+  'bel 50 76,L.A 24 44,L.B 76 44,T.C 50 54,che 14 95,che 86 95,mon 30 80,mon 70 80,tab 50 94,chr 16 68,chr 84 68,nek 36 94,nek 64 94,fs2 50 36,ske 40 62,ske 62 70',
+  'U.A 18 50,N.B 82 50,D.C 50 52,mon 14 86,nek 32 88,saf 50 90,nek 68 88,mon 86 86,chr 36 70,chr 64 70,cup 50 72,btl 34 40,fs1 66 40,ske 26 66,ske 74 74'],
+ [ // 3. Khoang két sắt
+  'saf 30 92,saf 70 92,min 30 74,min 70 74,O.A 50 56,nek 50 56,mon 50 86,cup 12 88,cup 88 88,T.B 16 48,T.C 84 48,tab 50 96,chr 10 70,btl 90 70,fs2 34 36,ske 50 74,gho 60 44',
+  'saf 50 90,tab 34 74,tab 66 74,chr 50 72,L.A 16 46,L.B 50 46,L.C 84 46,mon 16 72,mon 84 72,che 28 95,che 72 95,nek 8 92,nek 92 92,min 40 88,btl 32 56,fs1 68 58,ske 30 60,gho 50 58',
+  'saf 10 90,saf 90 90,C.A 30 52,C.B 50 52,C.C 70 52,mon 30 82,mon 70 82,che 50 95,nek 40 84,nek 60 84,tab 14 66,chr 86 66,min 22 80,min 78 80,cup 36 95,fs2 12 40,ske 40 68,ske 64 50'],
+ [ // 4. Phòng khiêu vũ
+  'tab 24 60,tab 50 74,tab 76 60,D.A 24 40,D.B 50 52,D.C 76 40,nek 24 78,nek 76 78,mon 38 88,mon 62 88,bel 50 92,che 12 95,che 88 95,chr 38 62,chr 62 62,cup 8 70,cup 92 70,min 50 40,ske 36 74,gho 60 68',
+  'V.A 20 46,V.B 50 46,V.C 80 46,nek 20 66,nek 50 66,nek 80 66,tab 35 74,tab 65 74,saf 50 90,mon 20 86,mon 80 86,che 34 95,che 66 95,chr 8 92,chr 92 92,min 50 78,btl 35 54,ske 65 58,gho 30 60',
+  'L.A 12 40,L.B 34 40,L.A 66 40,L.B 88 40,O.C 50 62,bel 50 62,mon 14 82,mon 86 82,nek 30 72,nek 70 72,che 26 95,che 74 95,tab 14 62,tab 86 62,saf 50 95,chr 38 86,min 62 86,ske 30 56,ske 70 58,gho 50 44'],
+ [ // 5. Thuyền trưởng ma
+  'che 14 95,nek 28 92,mon 42 92,mon 58 92,nek 72 92,che 86 95,T.A 10 44,T.B 90 44,L.C 50 32,tab 20 70,tab 80 70,cup 8 80,cup 92 80,btl 34 34,fs2 68 34,ske 50 78',
+  'saf 12 90,mon 28 90,nek 40 94,nek 60 94,mon 72 90,saf 88 90,C.A 8 50,C.B 92 50,T.C 50 34,chr 24 70,chr 76 70,bel 50 90,cup 36 80,cup 64 80,fs1 28 34,ske 30 60',
+  'L.A 14 38,L.A 14 58,L.B 86 38,L.B 86 58,che 50 95,mon 32 90,mon 68 90,nek 12 88,nek 88 88,tab 50 80,bel 22 74,bel 78 74,btl 40 94,cup 60 94,fs2 50 32,gho 50 70'],
+ [ // 6. Đồng hồ thuyền trưởng
+  'tim 50 70,tab 38 60,tab 62 60,chr 50 86,U.A 16 52,N.B 84 52,L.C 50 44,saf 30 92,saf 70 92,nek 12 86,nek 88 86,mon 40 80,mon 60 80,che 50 96,btl 32 38,min 24 76,ske 50 58,gho 72 66',
+  'tim 10 66,tim 90 66,O.A 30 52,O.B 70 52,mon 30 52,mon 70 52,bel 50 80,saf 50 95,che 16 95,che 84 95,nek 34 82,nek 66 82,tab 50 62,chr 34 94,cup 66 94,fs1 50 36,ske 30 70,ske 70 72,gho 50 48',
+  'C.A 14 48,C.B 38 48,C.C 62 48,C.A 86 48,tim 26 76,mon 50 70,mon 74 76,saf 50 90,che 10 95,che 90 95,nek 30 92,nek 70 92,tab 26 56,tab 74 56,chr 86 74,min 40 80,min 60 80,ske 50 58,gho 20 66'],
+ [ // 7. Vũ hội ma
+  'gho 20 46,gho 50 60,gho 80 46,T.A 20 60,T.B 80 60,O.C 50 58,bel 50 58,saf 26 92,saf 74 92,mon 12 84,mon 88 84,nek 40 86,nek 60 86,che 50 96,tab 30 76,chr 70 76,cup 10 95,btl 90 95,ske 36 70',
+  'N.A 24 50,U.B 76 50,D.C 50 50,gho 30 64,gho 70 64,gho 50 40,mon 50 76,nek 14 74,nek 86 74,bel 30 86,bel 70 86,che 12 95,che 88 95,saf 50 94,tab 36 70,chr 64 70,cup 40 94,ske 20 60,ske 80 62',
+  'L.A 18 44,L.B 18 62,L.B 82 44,L.A 82 62,V.C 50 54,gho 34 54,gho 66 54,gho 50 72,mon 18 80,mon 82 80,saf 36 92,saf 64 92,nek 50 88,che 10 96,che 90 96,min 34 76,min 66 76,tab 50 72,ske 50 40'],
+ [ // 8. Hầm máy
+  'saf 20 74,saf 50 74,saf 80 74,min 35 70,min 65 70,L.A 20 50,L.B 50 50,L.C 80 50,mon 35 90,mon 65 90,che 10 95,che 50 95,che 90 95,nek 22 92,nek 78 92,chr 8 60,chr 92 60,tim 50 36,ske 30 60,ske 70 60,sha 50 44',
+  'tab 14 54,tab 38 70,tab 62 70,tab 86 54,C.A 26 46,C.B 50 46,C.C 74 46,saf 26 82,saf 74 82,nek 50 72,mon 8 78,mon 92 78,che 40 95,che 60 95,min 14 92,min 86 92,bel 50 86,cup 38 52,cup 62 52,ske 50 60,gho 24 66,sha 50 64',
+  'D.A 14 50,D.B 38 58,D.C 62 58,D.A 86 50,min 26 66,min 74 66,saf 14 82,saf 86 82,mon 38 84,mon 62 84,che 26 96,che 74 96,nek 50 76,bel 50 92,chr 50 44,tab 10 68,btl 90 68,tim 38 38,ske 24 54,ske 60 72,sha 50 50'],
+ [ // 9. Kho báu bị khóa
+  'saf 38 92,saf 50 84,saf 62 92,tab 30 74,tab 70 74,min 40 72,min 60 72,O.A 16 54,O.B 84 54,V.C 50 50,nek 16 54,nek 84 54,che 12 95,che 88 95,mon 24 90,mon 76 90,bel 50 66,tim 50 36,ske 34 60,ske 66 60,gho 50 74',
+  'U.A 14 50,U.B 38 50,U.C 62 50,U.A 86 50,saf 20 78,saf 50 78,saf 80 78,tab 35 80,tab 65 80,min 35 66,min 65 66,che 8 95,che 36 95,che 64 95,che 92 95,nek 50 94,mon 20 95,mon 80 95,ske 26 64,ske 74 60,gho 50 58,sha 50 46',
+  'chr 30 44,chr 30 60,chr 30 76,chr 70 44,chr 70 60,chr 70 76,C.A 50 46,bel 50 66,saf 50 82,che 50 97,D.B 14 48,D.C 86 48,mon 14 74,mon 86 74,saf 14 94,saf 86 94,nek 36 92,nek 64 92,min 40 78,min 60 78,ske 20 62,ske 80 62,gho 50 58,sha 50 70'],
+ [ // 10. Nhiệm vụ: bốn mảnh hải đồ
+  'M 12 90,M 38 66,M 62 66,M 88 90,saf 26 92,saf 74 92,tab 50 78,T.A 20 50,T.B 80 50,L.C 50 48,nek 50 62,mon 26 72,mon 74 72,che 50 95,tim 50 36,min 38 84,min 62 84,chr 8 66,ske 30 58,ske 70 78,gho 50 56',
+  'M 50 40,M 14 66,M 86 66,M 50 88,O.A 32 56,O.B 68 56,bel 32 56,bel 68 56,saf 14 90,saf 86 90,che 30 95,che 70 95,tab 50 72,min 38 78,min 62 78,nek 14 48,nek 86 48,tim 92 80,ske 50 58,ske 22 76,gho 70 44,sha 50 66',
+  'M 24 44,M 24 86,M 76 44,M 76 86,D.A 50 48,C.B 10 54,C.C 90 54,tab 24 64,tab 76 64,saf 50 90,mon 38 76,mon 62 76,che 10 95,che 90 95,nek 40 94,nek 60 94,min 50 70,tim 50 30,ske 36 60,ske 62 58,gho 14 74,sha 50 50']],
+[ // ===== Atlantis =====
+ [ // 1. Cổng thành cổ
+  'tri 50 84,vas 30 84,vas 70 84,T.A 18 52,T.B 82 52,L.C 50 46,che 12 95,che 88 95,anc 50 64,prl 40 94,prl 60 94,fs2 34 38,fs1 66 38,btl 34 64,squ 50 54,jel 68 66',
+  'V.A 26 50,V.B 74 50,tri 26 78,tri 74 78,vas 50 72,che 50 95,boo 38 90,anc 62 80,prl 10 90,prl 90 90,fs3 50 40,coi 12 66,btl 88 66,jel 50 58,squ 30 62',
+  'O.A 50 58,tri 50 58,vas 14 80,vas 86 80,che 30 95,che 70 95,T.B 16 48,T.C 84 48,anc 32 70,boo 68 72,prl 50 92,fs2 32 36,fs2 68 36,jel 24 64,squ 76 60'],
+ [ // 2. Hàng cột đổ
+  'anc 20 54,anc 40 54,anc 60 54,anc 80 54,L.A 30 38,L.B 70 38,T.C 50 70,tri 20 78,tri 80 78,vas 36 82,vas 64 82,che 50 95,che 10 95,prl 90 92,btl 28 94,fs1 50 34,gho 50 56,squ 30 66',
+  'C.A 16 50,C.B 38 50,C.A 62 50,C.B 84 50,anc 27 70,anc 73 70,tri 50 60,vas 14 82,vas 50 82,vas 86 82,che 32 95,che 68 95,prl 50 95,boo 40 74,fs2 28 40,fs2 72 40,L.C 50 38,jel 50 72,gho 70 58',
+  'N.A 22 52,U.B 78 52,D.C 50 50,anc 36 74,anc 64 74,tri 12 80,tri 88 80,vas 26 88,vas 74 88,che 50 95,prl 50 74,boo 40 92,btl 60 92,fs3 50 34,squ 24 66,jel 76 68'],
+ [ // 3. Lá bùa hộ mệnh
+  'min 34 66,min 66 66,O.A 50 62,che 50 95,tri 50 80,vas 34 82,vas 66 82,T.B 12 48,T.C 88 48,tri 12 78,tri 88 78,prl 24 94,prl 76 94,anc 26 54,anc 74 54,fs2 50 36,gho 36 46,squ 64 50,sha 50 72',
+  'L.A 14 44,L.B 38 56,L.C 62 56,L.A 86 44,min 26 70,min 50 74,min 74 70,tri 38 80,tri 62 80,vas 10 74,vas 90 74,che 22 95,che 78 95,prl 50 92,boo 50 44,fs1 28 34,btl 70 36,jel 50 64,gho 20 58,sha 50 50',
+  'U.A 20 50,U.B 46 50,U.C 72 50,min 34 74,min 60 74,tri 48 80,tri 90 66,vas 14 82,vas 76 86,che 32 95,che 62 95,prl 92 90,anc 88 48,boo 12 66,tim 48 95,fs2 58 36,squ 34 60,sha 50 66,jel 80 72'],
+ [ // 4. Mạch ngọc thần
+  'D.A 14 46,D.B 38 46,D.A 62 46,D.B 86 46,O.C 50 72,tri 50 72,anc 26 62,anc 74 62,vas 12 74,vas 88 74,tri 30 84,tri 70 84,che 14 95,che 86 95,prl 40 94,prl 60 94,min 26 90,squ 50 56,gho 70 72,jel 24 74',
+  'V.A 22 44,V.B 50 44,V.C 78 44,V.A 22 64,V.B 50 64,V.C 78 64,tri 36 76,tri 64 76,vas 10 86,vas 90 86,che 36 95,che 64 95,prl 50 86,anc 36 56,boo 64 56,min 22 88,min 78 88,squ 36 50,gho 64 66,sha 50 74',
+  'C.A 10 48,C.B 26 56,C.C 42 64,C.C 58 64,C.B 74 56,C.A 90 48,min 50 48,tri 50 80,tri 10 78,tri 90 78,vas 26 84,vas 74 84,che 38 95,che 62 95,prl 16 95,prl 84 95,fs3 34 36,fs2 66 36,squ 50 40,sha 50 56,jel 34 74'],
+ [ // 5. Rồng biển
+  'che 12 95,tri 26 90,vas 40 92,vas 60 92,tri 74 90,che 88 95,T.A 10 44,T.B 90 44,L.C 50 32,anc 18 70,anc 82 70,prl 50 94,prl 8 78,btl 92 80,fs2 32 34,fs2 68 34,jel 50 78',
+  'tri 8 86,tri 24 88,che 40 95,che 60 95,tri 76 88,tri 92 86,C.A 8 48,C.B 92 48,T.C 50 34,vas 30 74,vas 70 74,prl 50 88,boo 16 68,boo 84 68,fs1 30 34,btl 72 34,squ 50 70',
+  'L.A 14 38,L.B 14 56,L.B 86 38,L.A 86 56,tri 50 90,vas 34 88,vas 66 88,che 20 95,che 80 95,tri 10 78,tri 90 78,anc 28 70,anc 72 70,prl 42 80,prl 58 80,fs3 50 32,gho 50 66'],
+ [ // 6. Đồng hồ nước
+  'tim 50 58,anc 40 50,anc 60 50,U.A 16 50,N.B 84 50,T.C 50 74,tri 32 72,tri 68 72,vas 20 84,vas 80 84,che 50 95,che 8 95,che 92 95,prl 36 92,prl 64 92,min 42 84,fs2 30 36,squ 50 66,gho 26 62,jel 74 62',
+  'tim 12 74,tim 88 74,O.A 34 50,O.B 66 50,tri 34 50,tri 66 50,D.C 50 72,vas 28 78,vas 72 78,che 24 95,che 76 95,prl 50 92,anc 12 54,boo 88 54,min 38 86,min 62 86,fs1 50 34,squ 20 64,sha 50 60,gho 80 66',
+  'C.A 20 48,C.B 50 48,C.C 80 48,anc 35 62,anc 65 62,tim 35 78,tri 65 78,tri 20 76,tri 80 76,vas 50 74,che 50 95,che 12 95,che 88 95,prl 30 94,prl 70 94,min 50 84,btl 8 60,squ 64 48,gho 36 48,jel 50 62'],
+ [ // 7. Khu vườn sứa
+  'jel 16 58,jel 38 48,jel 62 48,jel 84 58,O.A 27 66,O.B 73 66,tri 27 66,tri 73 66,L.C 50 44,vas 50 64,vas 10 82,vas 90 82,che 36 95,che 64 95,prl 50 84,prl 20 94,prl 80 94,anc 50 76,sha 50 54,squ 50 36',
+  'T.A 14 50,T.B 32 62,T.C 50 50,T.A 68 62,T.B 86 50,jel 23 46,jel 41 60,jel 59 60,jel 77 46,tri 14 74,tri 50 74,tri 86 74,vas 32 82,vas 68 82,che 14 95,che 50 95,che 86 95,min 41 86,min 59 86,tim 32 95,gho 50 40,sha 50 66',
+  'N.A 16 52,U.A 38 52,N.B 62 52,U.B 84 52,jel 27 60,jel 50 52,jel 73 60,C.C 50 68,tri 27 80,tri 73 80,vas 12 84,vas 88 84,che 30 96,che 70 96,prl 50 94,anc 38 80,anc 62 80,squ 30 42,gho 70 42,jel 50 86'],
+ [ // 8. Đền thờ biển
+  'anc 18 50,anc 18 74,anc 82 50,anc 82 74,V.A 50 42,V.B 50 58,tri 50 72,tri 36 78,tri 64 78,vas 30 60,vas 70 60,che 50 95,che 30 95,che 70 95,D.C 8 60,D.C 92 60,prl 10 90,prl 90 90,min 40 90,min 60 90,squ 34 48,sha 50 52,gho 66 68',
+  'boo 26 48,boo 50 60,boo 74 48,D.A 14 48,D.B 38 48,D.A 62 48,D.B 86 48,tri 26 66,tri 74 66,C.C 50 80,vas 14 76,vas 86 76,che 36 95,che 64 95,che 10 95,che 90 95,min 26 84,min 74 84,tim 50 38,squ 50 70,sha 50 58,gho 30 74',
+  'O.A 16 52,O.B 50 52,O.C 84 52,tri 16 52,vas 50 52,tri 84 52,anc 33 66,anc 67 66,vas 33 84,vas 67 84,tri 50 80,che 16 92,che 50 96,che 84 92,min 33 48,min 67 48,prl 40 94,prl 60 94,squ 33 38,squ 67 74,sha 50 68'],
+ [ // 9. Bão dưới đáy
+  'sha 50 42,sha 50 68,squ 26 50,squ 74 60,U.A 14 48,U.B 38 48,N.B 62 48,N.A 86 48,tri 26 74,tri 50 66,tri 74 74,min 38 74,min 62 74,vas 12 82,vas 50 82,vas 88 82,che 24 95,che 42 96,che 58 96,che 76 95,T.C 50 44,prl 8 95,tim 92 95,gho 50 56',
+  'anc 30 46,anc 50 62,anc 70 46,L.A 14 40,L.B 50 42,L.A 86 40,C.C 14 64,C.C 86 64,tri 32 68,tri 68 68,vas 50 80,min 24 82,min 42 74,min 58 74,min 76 82,che 12 95,che 34 95,che 66 95,che 88 95,prl 50 94,tri 50 32,squ 40 54,squ 62 56,sha 50 72,jel 24 54,gho 74 60',
+  'V.A 18 44,V.B 50 44,V.C 82 44,T.A 34 66,T.C 66 66,min 18 64,min 50 60,min 82 64,tri 18 80,tri 50 76,tri 82 80,vas 34 82,vas 66 82,che 8 95,che 28 96,che 50 95,che 72 96,che 92 95,tim 34 48,squ 66 50,squ 30 58,sha 50 52,sha 50 72,gho 50 68'],
+ [ // 10. Nhiệm vụ: bốn viên đá thần
+  'M 12 56,M 34 84,M 66 84,M 88 56,O.A 34 52,O.B 66 52,tri 34 52,tri 66 52,L.C 50 72,che 14 95,che 50 95,che 86 95,vas 22 74,vas 78 74,anc 50 56,min 50 84,min 24 92,tim 50 38,prl 76 92,squ 50 46,sha 50 66,gho 24 64,jel 78 64',
+  'M 50 48,M 50 90,M 16 72,M 84 72,D.A 30 48,D.B 70 48,C.C 10 48,C.C 90 48,anc 36 72,anc 64 72,tri 50 70,tri 26 84,tri 74 84,che 34 95,che 66 95,vas 10 92,vas 90 92,min 40 82,min 60 82,tim 50 32,squ 34 60,squ 66 60,sha 50 56,gho 50 78',
+  'M 20 46,M 40 78,M 60 78,M 80 46,V.C 50 50,T.A 10 62,T.B 90 62,tri 24 72,tri 76 72,min 32 62,min 68 62,vas 50 68,vas 12 84,vas 88 84,che 26 96,che 50 96,che 74 96,anc 50 86,prl 38 94,prl 62 94,tim 8 40,squ 50 38,sha 50 58,sha 50 72,jel 30 54']]);
+const SHAPE={T:[[-3,3],[3,3],[0,-6]],L:[[-5,0],[0,0],[5,0]],C:[[0,-11],[0,0],[0,11]],D:[[0,-10],[-4,0],[4,0],[0,10]],U:[[-8,-10],[-3,-3],[3,4],[8,11]],N:[[8,-10],[3,-3],[-3,4],[-8,11]],O:[[0,-16],[7,-8],[7,8],[0,16],[-7,8],[-7,-8]],V:[[-9,-10],[-5,-2],[0,6],[5,-2],[9,-10]]};
+const unpack=s=>s.split(',').flatMap(t=>{const[k,x,y]=t.split(' ');return k[1]==='.'?SHAPE[k[0]].map(([a,b])=>[k.slice(2),+x+a,+y+b]):[[k,+x,+y]]});
+// tên màn và lời mách nước, theo thứ tự màn của từng vùng
+const STORY=[[
+ ['Vịnh ngọc','Kéo liền các viên ngọc cùng màu để được thưởng chuỗi.'],['Cá voi đi qua','Đồ đang kéo mà chạm cá voi là mất. Chờ nó bơi qua rồi hãy thả móc.'],['Bãi mìn','Chạm mìn là đồ ở gần nổ theo. Lái thuyền tìm góc thả móc.'],['Ngọc lẫn màu','Đủ ba màu ngọc. Giữ được chuỗi thì vương miện rất đáng tiền.'],0,
+ ['Đồng hồ chìm','Vớt đồng hồ dưới biển được thêm 10 giây, nên lấy sớm.'],['Đàn sứa','Sứa canh kín cụm ngọc. Găng cao su giúp móc không bị giật.'],['Vực cá mập','Hai con cá mập đuổi đồ đang kéo. Kéo vật nhẹ trước cho nhanh.'],['Mê cung san hô','Mỏ neo và ủng chắn lối. Pháo dọn đường mở được cả khu.'],['Gỡ lưới cho rùa','Bốn chú rùa mắc lưới. Kéo đủ cả bốn lên thuyền mới qua màn.']],[
+ ['Mặt băng đầu tiên','Tảng băng nặng mà rẻ. Tinh thể tím mới đáng tiền.'],['Hải mã canh cửa','Hải mã húc là rơi đồ, nhưng đồ vẫn nằm lại chỗ đó.'],['Mực phun mù','Mực phun mực che mắt. Nhớ chỗ kho báu trước khi nó tới.'],['Hang tinh thể','Năm cụm tinh thể nằm sâu. Tăng lực thì kéo kịp cả năm.'],0,
+ ['Đồng hồ đóng băng','Đồng hồ kẹt giữa hai tảng băng, phải thả móc thật thẳng.'],['Đàn hải mã','Ba con hải mã đi tuần. Bánh răng chậm giúp ngắm khe hở.'],['Biển mực đen','Hai con mực. Kéo đồ ở xa chỗ chúng bơi.'],['Thung lũng băng trôi','Băng chắn khắp nơi. Pháo dọn đường rất có ích.'],['Cứu hải cẩu con','Bốn chú hải cẩu con lạc đàn. Kéo đủ cả bốn lên thuyền mới qua màn.']],[
+ ['Boong tàu','Bộ xương giật đồ đang kéo. Thả móc trúng nó để lấy lại.'],['Bộ xương thức giấc','Hai bộ xương. Kéo vòng cổ trước vì vừa nhẹ vừa đắt.'],['Khoang két sắt','Két sắt rất nặng và có mìn ở trên. Tăng lực rồi hãy kéo.'],['Phòng khiêu vũ','Bàn ghế chắn chuỗi ngọc. Ma chỉ trộm tiền khi hiện rõ.'],0,
+ ['Đồng hồ thuyền trưởng','Đồng hồ nằm dưới hai cái bàn. Đáng công để vớt.'],['Vũ hội ma','Ba con ma trộm tiền. Giáp thuyền chặn được hết.'],['Hầm máy','Ba két sắt xen mìn. Đừng vội, chạm mìn là mất két.'],['Kho báu bị khóa','Két sắt chồng ở giữa, đồ gỗ chắn hai bên.'],['Bốn mảnh hải đồ','Tìm đủ bốn mảnh hải đồ mới biết đường tới Atlantis.']],[
+ ['Cổng thành cổ','Đinh ba và bình cổ đáng tiền nhất vùng này.'],['Hàng cột đổ','Mỏ neo chắn thành hàng. Lái thuyền tìm khe mà thả móc.'],['Lá bùa hộ mệnh','Ba quả mìn canh đinh ba. Kéo từ ngoài vào trong.'],['Mạch ngọc thần','Rất nhiều ngọc. Mua vương miện là lời.'],0,
+ ['Đồng hồ nước','Có đồng hồ thêm giờ, nhưng ma và mực bơi quanh.'],['Khu vườn sứa','Bốn con sứa. Găng cao su giúp kéo thoải mái.'],['Đền thờ biển','Đinh ba nằm trong đền, mìn giữ cửa sau.'],['Bão dưới đáy','Mọi kẻ địch cùng tới. Mang theo pháo và giáp.'],['Bốn viên đá thần','Vớt đủ bốn viên đá thần để mở cổng về nhà.']]];
+const MIS=[{k:'tur',one:'rùa'},{k:'cub',one:'hải cẩu'},{k:'map',one:'mảnh hải đồ'},{k:'run',one:'viên đá thần'}];
+Object.assign(KIND,{tim:{r:22,v:0,k:.7},tur:{r:32,v:300,k:.45},cub:{r:31,v:300,k:.45},map:{r:26,v:300,k:.6},run:{r:27,v:300,k:.4}});
+const isMisK=k=>MIS.some(m=>m.k===k);
+Object.assign(DRAW,{
+ tim:(c,r)=>DRAW.clk(c,r),
+ tur(c,r){c.lineWidth=2.4;c.lineJoin='round';const L='#23401c',S='#8fcf6a';for(const[x,y,a]of[[-.6,-.62,.8],[.4,-.7,-.9],[-.6,.62,-.8],[.4,.7,.9]])disc(c,x*r,y*r,r*.42,r*.2,S,L,a);disc(c,r*.9,0,r*.34,r*.28,S,L);disc(c,r*1.0,-r*.08,r*.07,r*.08,'#111');c.beginPath();c.moveTo(r*.98,r*.07);c.quadraticCurveTo(r*.9,r*.13,r*.82,r*.1);c.strokeStyle=L;c.stroke();disc(c,-r*.05,0,r*.68,r*.56,'#a8652c',L);poly(c,[[-r*.3,-r*.2],[-r*.05,-r*.34],[r*.2,-r*.2],[r*.2,r*.2],[-r*.05,r*.34],[-r*.3,r*.2]],'#d99a55',L);
+  c.save();c.beginPath();c.rect(-r*1.1,-r*.95,r*1.35,r*1.9);c.clip();c.beginPath();for(let i=-4;i<=4;i++){c.moveTo(i*r*.5-r,-r);c.lineTo(i*r*.5+r,r);c.moveTo(i*r*.5+r,-r);c.lineTo(i*r*.5-r,r)}c.lineWidth=1.6;c.strokeStyle='#fffbe6b0';c.stroke();c.restore()},
+ cub(c,r){c.lineWidth=2.4;const L='#46505c',B='#f7f9fb';disc(c,-r*.85,r*.35,r*.3,r*.16,B,L,-.5);disc(c,-r*.15,r*.22,r*.85,r*.5,B,L);disc(c,r*.05,r*.62,r*.32,r*.14,'#dfe6ec',L,.4);disc(c,r*.5,-r*.2,r*.5,r*.46,B,L);for(const x of[.34,.7]){disc(c,r*x,-r*.26,r*.09,r*.11,'#1a1c22');disc(c,r*(x+.03),-r*.3,r*.03,r*.03,'#fff')}disc(c,r*.53,-r*.06,r*.09,r*.06,'#1a1c22');c.beginPath();for(const s of[-1,1])for(const y of[0,.08]){c.moveTo(r*(.53+s*.14),-r*.03+y*r);c.lineTo(r*(.53+s*.38),-r*.07+y*r*1.8)}c.lineWidth=1.2;c.strokeStyle=L;c.stroke();disc(c,r*.28,-r*.04,r*.08,r*.05,'#ffb9c4');disc(c,r*.8,-r*.04,r*.08,r*.05,'#ffb9c4')},
+ map(c,r){c.lineWidth=2.2;c.lineJoin='round';c.rotate(-.12);const L='#5a3a14';poly(c,[[-r*.9,-r*.7],[-r*.3,-r*.82],[r*.3,-r*.66],[r*.92,-r*.76],[r*.8,-r*.2],[r*.92,r*.3],[r*.78,r*.74],[r*.2,r*.62],[-r*.35,r*.78],[-r*.92,r*.64],[-r*.8,r*.1]],'#f2dba0',L);c.beginPath();c.setLineDash([4,4]);c.moveTo(-r*.6,r*.4);c.bezierCurveTo(-r*.3,-r*.5,r*.1,r*.5,r*.45,-r*.2);c.strokeStyle='#8a5a24';c.stroke();c.setLineDash([]);c.beginPath();c.moveTo(r*.3,-r*.42);c.lineTo(r*.62,-r*.06);c.moveTo(r*.62,-r*.42);c.lineTo(r*.3,-r*.06);c.lineWidth=4;c.strokeStyle='#d9301c';c.stroke();disc(c,-r*.45,-r*.35,r*.17,r*.12,'#8cc7d8',L)},
+ run(c,r){c.lineWidth=2.4;c.lineJoin='round';const L='#0f3d40';disc(c,0,0,r*1.12,r*1.12,'#7ff0e040');poly(c,[[-r*.6,r*.85],[-r*.8,-r*.2],[-r*.35,-r*.95],[r*.4,-r*.9],[r*.82,-r*.1],[r*.55,r*.88]],'#5f7f86',L);poly(c,[[-r*.35,-r*.95],[r*.4,-r*.9],[r*.2,-r*.6],[-r*.25,-r*.62]],'#8fb0b4');c.lineCap='round';c.beginPath();c.moveTo(0,-r*.45);c.lineTo(0,r*.55);c.moveTo(-r*.35,-r*.1);c.quadraticCurveTo(0,r*.3,r*.35,-r*.1);c.moveTo(-r*.2,r*.55);c.lineTo(r*.2,r*.55);c.lineWidth=5.5;c.strokeStyle='#0f5a5c';c.stroke();c.lineWidth=3;c.strokeStyle='#8ffff0';c.stroke()}
+});
+const handOf=n=>!vs()&&HAND[zone]&&HAND[zone][(n-1)%PER];
 let lastHand=-1;
 const swim=(it,n)=>{const k=it.k;if(/^fs/.test(k)||KIND[k].bad){it.d=pick([-1,1]);it.sp=({jel:rnd(12,26),wha:rnd(60,80),sha:rnd(70,95),wal:rnd(30,45),gho:rnd(25,40),squ:rnd(55,85),ske:rnd(30,48)}[k]||rnd(35,60)+Math.min(n,8)*4)*(KIND[k].bad?.8+foeMul()*.2:1)}};
 function handBuild(L,n,C,free){ // đặt đúng chỗ đã xếp; màn hình hẹp bị chồng thì nhích sang chỗ trống gần nhất
  let i;do i=L.length*Math.random()|0;while(L.length>1&&i===lastHand);lastHand=i;
  const out=[],flip=Math.random()<.5;
- const list=L[i].split(',').map(s=>{const[k,x,y]=s.split(' ');return{fix:1,k:{A:C[0],B:C[1],C:C[2]}[k]||k,nx:flip?1-x/100:x/100,ny:y/100}}).sort((a,b)=>KIND[b.k].r-KIND[a.k].r);
+ const list=unpack(L[i]).map(([k,x,y])=>{return{fix:1,k:{A:C[0],B:C[1],C:C[2],M:MIS[zone].k}[k]||k,nx:clamp(flip?1-x/100:x/100,.02,.98),ny:y/100}}).sort((a,b)=>KIND[b.k].r-KIND[a.k].r);
  for(const it of list){swim(it,n);const r=KIND[it.k].r,x0=it.nx,y0=it.ny,w=Math.min(W-ins.l-ins.r,1000),h=H-ins.b-gy;
   const ok=()=>{place(it);return free.test(it.k)||out.every(o=>free.test(o.k)||Math.hypot(o.x-it.x,o.y-it.y)>KIND[o.k].r+r+2)};
   for(let q=0;!ok()&&q<1200;q++){const a=q*2.4,d=7*Math.sqrt(q+1);it.nx=clamp(x0+Math.cos(a)*d/w,.01,.99);it.ny=clamp(y0+Math.sin(a)*d/h,.16,1)}
@@ -776,7 +973,7 @@ function seaBuild(n){
  add(C[0],n<2?2:3);add(C[1],2);if(n>2)add(C[2],2);
  for(const k of Z.junk)add(k,rnd(.7,1.6));add('min',n>2?Math.min(2,n/4)*m:0);
  if(n<2)add('jel',1);else for(const k in Z.foes)add(k,Math.min(3,Z.foes[k]*(k==='wha'?1:.75+n/16)*m*(boss?.5:1)))}
- else if(m>1&&n>1)for(const k of['jel','min'])add(k,(m-1)*2); // mức khó: thêm sứa, mìn
+ else if(m>1&&n>1&&!vs())for(const k of['jel','min'])add(k,(m-1)*2); // mức khó: thêm sứa, mìn
  const val=k=>k==='btl'?80:KIND[k].v,sum=a=>a.reduce((s,k)=>s+val(k.k||k),0),need=inc*(boss?1.3:1.9);
  const free=/^(wha|sha)$/,deep=['che','prl','cro','coi','anc','boo','crys','bel','saf','tri','vas','mon','nek','cup','tab','chr'];let out=hand?handBuild(hand,n,C,free):[];
  const put1=k=>{for(let t=0;t<200;t++){
@@ -874,15 +1071,15 @@ function build(n){
   if(out.every(o=>Math.hypot(o.x-it.x,o.y-it.y)>KIND[o.k].r+KIND[k].r+10)){if(k==='rat'||k==='ratd'){it.d=pick([-1,1]);it.sp=rnd(45,80)}out.push(it);break}}
  return out}
 function resetHook(){for(const p of pl)Object.assign(p.hook,{s:'swing',len:REST,it:null,stun:0})}
-function begin(level,money,dyn,buff={},diff=0){
+function begin(level,money,dyn,buff={},diff=0,ex=0){
  duo=sea&&cfg.ng===1?1:0;if(sea)setZone(zoneOf(level));newPlayers();
- g={sea,egg,two:duo,diff,pt:rnd(8,15),level,money,dyn,buff,goal:0,time:LEVEL_TIME+(buff.clk?15:0),items:[],ink:[],shots:[],boss:null,startMoney:money,startDyn:dyn};g.goal=goalFor(level);
+ g={sea,egg,two:duo,diff,pt:rnd(8,15),level,money,dyn,buff,goal:0,time:LEVEL_TIME+(buff.clk?15:0),items:[],ink:[],shots:[],boss:null,startMoney:money,startDyn:dyn,ex,got:0,mis:sea&&isMis(level)?{...MIS[(level-1)/PER%4|0],need:4}:null};g.goal=goalFor(level)+ex;
  g.items=build(level);g.items.forEach(place);shown=money;pops=[];bits=[];resetHook();
- save={level,money,dyn,buff:{...buff},diff};store.set(sk('save'),save);
+ save={level,money,dyn,buff:{...buff},diff,ex,per:PER};store.set(sk('save'),save);
  const Z=ZONES[zone],boss=sea&&isBoss(level);
- if(boss){const hp=5+Math.min(4,level/PER|0)+diff+(duo?3:0);g.time+=15;g.boss={k:Z.boss,name:Z.bossName,x:W/2,y:H/2,d:pick([-1,1]),sp:62+diff*14,hp,max:hp,inv:0,t:0,at:3,win:Math.round((goalFor(level)-goalFor(level-1))*.8/10)*10}}
+ if(boss){const hp=5+Math.min(4,1+((level-1)/PER|0))+diff+(duo?3:0);g.time+=15;g.boss={k:Z.boss,name:Z.bossName,x:W/2,y:H/2,d:pick([-1,1]),sp:62+diff*14,hp,max:hp,inv:0,t:0,at:3,win:Math.round((goalFor(level)-goalFor(level-1))*.8/10)*10}}
  mode='ready';
- if(sea)return card(`<h2>${boss?'Trùm: '+Z.bossName:'Mục tiêu tiếp theo'}</h2>${boss?`<img class="boss" src="${icon(Z.boss)}" alt="">`:''}<p class="big">$${g.goal}</p><p><b>${Z.name}</b>, màn ${level}. Đang có $${money}, ${g.time} giây${diff?`, mức ${DIFF[diff]}`:''}</p>${way(level)}<p>${boss?`Thả móc trúng trùm ${g.boss.hp} lần, tránh đòn bắn lên thuyền và kiếm đủ tiền.`:duo&&level%PER===1?duoHelp():hintFor(level).replace('Màn sau','Màn này')}</p>`,[['Bắt đầu',play,1]]);
+ if(sea)return card(`<h2>${boss?'Trùm: '+Z.bossName:g.mis?'Nhiệm vụ: '+story(level)[0]:'Mục tiêu tiếp theo'}</h2>${boss||g.mis?`<img class="boss" src="${icon(boss?Z.boss:g.mis.k)}" alt="">`:''}<p class="big">$${g.goal}</p><p><b>${Z.name}, màn ${level}${boss||g.mis?'':': '+story(level)[0]}.</b> Đang có $${money}, ${g.time} giây${diff?`, mức ${DIFF[diff]}`:''}</p>${way(level)}<p>${boss?`Thả móc trúng trùm ${g.boss.hp} lần, tránh đòn bắn lên thuyền và kiếm đủ tiền.`:duo&&level%PER===1?duoHelp():hintFor(level)}</p>`,[['Bắt đầu',play,1]]);
  card(`<h2>${boss?'Trùm: '+Z.bossName:sea?`Màn ${level}: ${Z.name}`:'Màn '+level}</h2>${boss?`<img class="boss" src="${icon(Z.boss)}" alt="">`:''}<p>${boss?`Thả móc trúng trùm ${g.boss.hp} lần, tránh đòn bắn lên thuyền và kiếm đủ`:'Mục tiêu cần đạt'}</p><p class="big">$${g.goal}</p><p>Đang có $${money}, thời gian ${g.time} giây${sea&&diff?`, mức ${DIFF[diff]}`:''}</p>${sea&&!boss?`<p>${duo&&level%PER===1?duoHelp():TIP[zone]}</p>`:''}`,[['Bắt đầu',play,1]])}
 // chơi mới theo số người, vùng biển, độ khó đã chọn
 function newGame(){if(!sea)return begin(1,0,0);if(cfg.ng===2)return beginVs();pickDiff()}
@@ -897,13 +1094,15 @@ function gain(it){
  if(egg){if(/^(eg|eG|chg)$/.test(it.k)&&b.son)v+=300;if(/^(e[a-z]|eG|chg)$/.test(it.k))g.got=(g.got||0)+1}
  if((it.k==='dia'||it.k==='ratd')&&b.pol)v+=300;
  if(b.net&&/^fs/.test(it.k))v*=2;
+ if(it.k==='tim'){g.time+=10;msg='+10 giây'}
+ if(g.mis&&it.k===g.mis.k){g.got++;ex=g.got<g.mis.need?`${g.got}/${g.mis.need} ${g.mis.one}! `:'Đủ rồi! ';if(g.got===g.mis.need)sfx.win()}
  if(it.k==='bag'||it.k==='btl'||it.k==='egb'){const x=Math.random()+(b.luck?.3:0);if(x<.14){addBomb(1);v=0;msg='+1 thuốc nổ'}else if(x<.28&&!b.str){b.str=1;v=0;msg='Tăng lực!'}else v=x<.8?Math.round(rnd(20,250)):Math.round(rnd(300,800))}
  addCash(v);pops.push({s:msg||ex+'$'+v,who:me.i,good:1,x:sea?clamp(HX(),Math.min(300,W/2),Math.max(W-300,W/2)):egg&&W<800?W/2:W/2-(W<800?95:215),y:sea?top_-122:egg&&W<800?top_+62:top_-14,c:'#1f8a24',t:1.3,vy:-16});
  if(!msg)v>=50?sfx.coin(v):sfx.dull();else sfx.coin(200);sync()}
 function burst(x,y,n,cols,sp=260){for(let i=0;i<n;i++){const a=Math.random()*TAU,s=rnd(.2,1)*sp,m=rnd(.3,.8);bits.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,r:rnd(3,10),c:pick(cols),t:m,m})}}
 const FIRE=['#fff3a0','#ffb52b','#f2641a','#7a4a2c','#d9301c'];
 function blow(x,y,R){burst(x,y,46,FIRE,360);shake=1;sfx.boom();
- const near=g.items.filter(i=>!held(i)&&!i.vac&&Math.hypot(i.x-x,i.y-y)<R+KIND[i.k].r*.6);g.items=g.items.filter(i=>!near.includes(i));
+ const near=g.items.filter(i=>!held(i)&&!i.vac&&Math.hypot(i.x-x,i.y-y)<R+KIND[i.k].r*.6);g.items=g.items.filter(i=>!near.includes(i)||isMisK(i.k));
  near.filter(i=>isMine(i.k)).forEach(i=>blow(i.x,i.y,R))}
 function dynamite(){
  if(mode!=='play'||!bombs())return;
@@ -942,18 +1141,18 @@ function moveStep(dt){
  const was=Math.ceil(g.time);g.time-=dt;if(g.time<10&&Math.ceil(g.time)<was&&g.time>0)sfx.warn();
  if(g.time<=0||!g.boss&&g.items.every(i=>KIND[i.k].bad))finish()}
 function finish(){
- g.time=Math.max(0,g.time);resetHook();if(vs())return endVs();sync();const sc=sea?g.money*MULT[g.diff||0]:g.money,bossUp=!!g.boss;if(sc>best){best=sc;store.set(sk('best'),best)}
- if(g.money>=g.goal&&!bossUp){mode='won';sfx.win();
-  const prices=goods().map(p=>Math.round(p.base*(1+g.level*.18)*rnd(.7,1.4)));const left={};for(const k of['vac','can'])if(g.buff[k])left[k]=1;save={level:g.level+1,money:g.money,dyn:g.dyn,buff:left,diff:g.diff};store.set(sk('save'),save);
+ g.time=Math.max(0,g.time);resetHook();if(vs())return endVs();sync();const sc=sea?g.money*MULT[g.diff||0]:g.money,bossUp=!!g.boss,misUp=!!g.mis&&g.got<g.mis.need;if(sc>best){best=sc;store.set(sk('best'),best)}
+ if(g.money>=g.goal&&!bossUp&&!misUp){mode='won';sfx.win();
+  const prices=goods().map(p=>Math.round(p.base*(1+g.level*(sea?.06:.18))*rnd(.7,1.4)));const left={};for(const k of['vac','can'])if(g.buff[k])left[k]=1;save={level:g.level+1,money:g.money,dyn:g.dyn,buff:left,diff:g.diff,per:PER,ex:(g.ex||0)+(sea?Math.round(Math.max(0,g.money-g.goal)*OVER[g.diff||0]/10)*10:0)};store.set(sk('save'),save);
   if(sea){const st=stock4(),go=()=>shop(prices,{},st),fin=g.level%(PER*4)===0;
    return card(`<h2>Qua màn ${g.level}!</h2><img class="fam" src="${crewPic({cheer:1})}" alt=""><table id="sum"><tr><td>Mục tiêu</td><td>$${g.goal}</td></tr><tr><td>Tiền hiện có</td><td>$${g.money}</td></tr></table>${way(g.level+(fin?0:1))}`,[fin?['Xem tổng kết',()=>tally(go),1]:['Vào cửa hàng',go,1]])}
   card(`<h2>Qua màn ${g.level}!</h2><img class="fam" src="${sea?crewPic({cheer:1}):snap([0,1,2,3],{cheer:1})}" alt=""><p>Tiền hiện có</p><p class="big">$${g.money}</p>`,[['Vào cửa hàng',()=>shop(prices),1]])}
- else{mode='lost';sfx.lose();card(`<h2>${bossUp?g.boss.name+' chạy thoát':sea?'Chưa đủ kho báu':egg?'Chưa đủ trứng':'Chưa đủ vàng'}</h2><img class="fam" src="${sea?crewPic({heavy:1}):snap([who],{heavy:1})}" alt=""><p>${g.money<g.goal?`Được $${g.money}, còn thiếu</p><p class="big">$${g.goal-g.money}`:`Trùm còn ${g.boss.hp} máu</p><p class="big">$${g.money}`}</p><p>${sea?'':`Kỷ lục: $${best}`}</p>`,[...(sea?[['Xem tổng kết',()=>tally()]]:[]),['Chơi lại màn này',()=>begin(g.level,g.startMoney,g.startDyn,{...save.buff},g.diff),1],...(sea?[]:[['Chơi từ đầu',()=>begin(1,0,0)]])])}}
+ else{mode='lost';sfx.lose();card(`<h2>${bossUp?g.boss.name+' chạy thoát':misUp?`Còn thiếu ${g.mis.need-g.got} ${g.mis.one}`:sea?'Chưa đủ kho báu':egg?'Chưa đủ trứng':'Chưa đủ vàng'}</h2><img class="fam" src="${sea?crewPic({heavy:1}):snap([who],{heavy:1})}" alt=""><p>${g.money<g.goal?`Được $${g.money}, còn thiếu</p><p class="big">$${g.goal-g.money}`:`${bossUp?`Trùm còn ${g.boss.hp} máu`:'Tiền đã đủ, nhưng chưa xong nhiệm vụ'}</p><p class="big">$${g.money}`}</p><p>${sea?'':`Kỷ lục: $${best}`}</p>`,[...(sea?[['Xem tổng kết',()=>tally()]]:[]),['Chơi lại màn này',()=>begin(g.level,g.startMoney,g.startDyn,{...save.buff},g.diff,g.ex),1],...(sea?[]:[['Chơi từ đầu',()=>begin(1,0,0)]])])}}
 function shop(prices,cart={},st,bub){ // cart: đồ mua trong lần vào cửa hàng này, bấm lại để trả
  mode='shop';const b=save.buff,Z=ZONES[zoneOf(save.level)],few=sea&&st;
- card(`<h2>Cửa hàng</h2><p>Bạn có <b>$${save.money}</b>. Màn ${save.level} cần $${goalFor(save.level,save.diff)}</p>${few?`<div class="scene" style="--a:${Z.sky[0]};--b:${Z.sky[1]};--c:${Z.sea[0]}"><img src="${snap([zoneOf(save.level)],{cheer:bub?1:0})}" alt="Người bán"><div>${bub||hintFor(save.level)}</div></div>`:''}<div id="shop" class="${few?'few':''}">${goods().map((p,i)=>{if(few&&!st.includes(i))return'';const dyn=p.id==='dyn',mine=!dyn&&cart[p.id],old=!dyn&&b[p.id]&&!mine;
+ card(`<h2>Cửa hàng</h2><p>Bạn có <b>$${save.money}</b>. Màn ${save.level} cần $${goalFor(save.level,save.diff)+(save.ex||0)}</p>${few?`<div class="scene" style="--a:${Z.sky[0]};--b:${Z.sky[1]};--c:${Z.sea[0]}"><img src="${snap([zoneOf(save.level)],{cheer:bub?1:0})}" alt="Người bán"><div>${bub||`<b>Màn sau: ${nameFor(save.level)}.</b> ${hintFor(save.level)}`}</div></div>`:''}<div id="shop" class="${few?'few':''}">${goods().map((p,i)=>{if(few&&!st.includes(i))return'';const dyn=p.id==='dyn',mine=!dyn&&cart[p.id],old=!dyn&&b[p.id]&&!mine;
   return`<div class="cell"><button data-i="${i}" class="${mine||old?'own':''}" ${old||!mine&&save.money<prices[i]?'disabled':''}><img src="${icon(p.id)}" alt=""><b>${p.name}${dyn&&save.dyn?' (có '+save.dyn+')':''}</b><span>${mine?'Đã mua, bấm lại để hủy':p.tip}</span><span class="cost">${mine?'Hủy, +$'+prices[i]:old?'Đang có':'$'+prices[i]}</span></button>${dyn&&cart.dyn?`<button class="minus" data-i="${i}" data-back="1" aria-label="Trả lại ${p.n||1} thuốc nổ, nhận $${prices[i]}">−</button>`:''}</div>`}).join('')}</div>`,
-  [['Chơi màn '+save.level,()=>begin(save.level,save.money,save.dyn,save.buff,save.diff),1]],'wide');
+  [['Chơi màn '+save.level,()=>begin(save.level,save.money,save.dyn,save.buff,save.diff,save.ex),1]],'wide');
  $('shop').onclick=e=>{const t=e.target.closest('button');if(!t||t.disabled)return;const i=+t.dataset.i,p=goods()[i],dyn=p.id==='dyn',back=dyn?!!t.dataset.back:!!cart[p.id];wake();
   if(back){save.money+=prices[i];cart[p.id]--;if(dyn)save.dyn-=p.n||1;else delete save.buff[p.id];sfx.grab()}
   else{save.money-=prices[i];cart[p.id]=(cart[p.id]||0)+1;if(dyn)save.dyn+=p.n||1;else save.buff[p.id]=1;sfx.coin(100)}
@@ -963,22 +1162,22 @@ let hdDev=TV?2:navigator.maxTouchPoints>0&&matchMedia('(pointer:coarse)').matche
 const HD_DEV=['iPhone, iPad','Máy tính','TV'],HD_MODE=['Một người','Cùng chơi','Đối kháng'];
 function hdRows(d,m){ // mỗi dòng: việc, nút (hai người: việc, đội đỏ, đội xanh)
  if(!sea){const n=egg?'Thả cần hút':'Thả móc';return[
-  [[n,'Chạm vào màn hình'],['Ném thuốc nổ','Nút thuốc nổ góc phải trên, lúc đang kéo đồ'],['Tạm dừng','Nút hai gạch góc trái trên']],
+  [[n,'Chạm vào màn hình'],['Ném thuốc nổ','Nút thuốc nổ bên phải, phía trên, lúc đang kéo đồ'],['Tạm dừng','Nút hai gạch góc phải trên']],
   [[n,'Phím Xuống, phím cách, hoặc bấm chuột'],['Ném thuốc nổ','Phím Lên, lúc đang kéo đồ'],['Tạm dừng','Phím P hoặc Esc'],['Hướng dẫn','Phím H']],
   [[n,'Nút OK hoặc Xuống'],['Ném thuốc nổ','Nút Lên, lúc đang kéo đồ'],['Tạm dừng','Nút Quay lại'],['Tay cầm','A: thả. X, Y, B: ném thuốc nổ. Start: tạm dừng']]][d]}
  const gad=m===1;
  if(!m)return[
-  [['Lái thuyền','Giữ mũi tên góc trái dưới, hoặc nắm thuyền kéo ngang'],['Thả móc','Chạm vào nước'],['Bắn cướp biển','Nút Bắn! góc phải trên, hoặc chạm vào tàu cướp'],['Ném thuốc nổ','Nút thuốc nổ góc phải trên, lúc đang kéo đồ'],['Máy hút, pháo','Nút góc phải trên, mua ở cửa hàng'],['Tạm dừng','Nút hai gạch góc trái trên']],
+  [['Lái thuyền','Giữ mũi tên bên trái, phía trên, hoặc nắm thuyền kéo ngang'],['Thả móc','Chạm vào nước'],['Bắn cướp biển','Nút Bắn! góc phải trên, hoặc chạm vào tàu cướp'],['Ném thuốc nổ','Nút thuốc nổ bên phải, phía trên, lúc đang kéo đồ'],['Máy hút, pháo','Nút góc phải trên, mua ở cửa hàng'],['Tạm dừng','Nút hai gạch góc phải trên']],
   [['Lái thuyền','Phím Trái, Phải hoặc A, D'],['Thả móc','Phím Xuống, S, phím cách, hoặc bấm chuột vào nước'],['Bắn, ném, đồ nghề','Phím Lên hoặc W: có cướp thì bắn, đang kéo đồ thì ném thuốc nổ, móc trống thì dùng máy hút, pháo'],['Tạm dừng','Phím P hoặc Esc'],['Hướng dẫn','Phím H']],
   [['Lái thuyền','Nút Trái, Phải'],['Thả móc','Nút OK hoặc Xuống'],['Bắn, ném, đồ nghề','Nút Lên: có cướp thì bắn, đang kéo đồ thì ném thuốc nổ, móc trống thì dùng máy hút, pháo'],['Tạm dừng','Nút Quay lại'],['Tay cầm','Cần trái: lái. A: thả móc. X, Y, B: bắn, ném. Start: tạm dừng']]][d];
  return[
-  [['Lái thuyền','Mũi tên góc trái dưới','Mũi tên góc phải dưới'],['Thả móc','Chạm nửa trái màn hình','Chạm nửa phải màn hình'],['Bắn, thuốc nổ'+(gad?', đồ nghề':''),'Các nút góc trái trên','Các nút góc phải trên'],['Tạm dừng','Nút hai gạch góc trái trên']],
+  [['Lái thuyền','Mũi tên góc trái trên','Mũi tên góc phải trên'],['Thả móc','Chạm nửa trái màn hình','Chạm nửa phải màn hình'],['Bắn, thuốc nổ'+(gad?', đồ nghề':''),'Các nút góc trái trên','Các nút góc phải trên'],['Tạm dừng','Nút hai gạch góc phải trên']],
   [['Lái thuyền','Phím A, D','Phím Trái, Phải'],['Thả móc','Phím S','Phím Xuống'],['Bắn, thuốc nổ'+(gad?', đồ nghề':''),'Phím W','Phím Lên'],['Tạm dừng','Phím P hoặc Esc. Phím H: xem hướng dẫn']],
   [['Một điều khiển','Trái: thả móc. Lên: bắn, ném','Phải: thả móc. Xuống: bắn, ném'],['Thêm 1 tay cầm','Điều khiển TV: Trái, Phải lái, OK thả móc, Lên bắn, ném','Tay cầm'],['Có 2 tay cầm','Tay cầm 1','Tay cầm 2'],['Tạm dừng','Nút Quay lại, hoặc Start trên tay cầm']]][d]}
 function hdNote(d,m){
  if(!sea)return egg?'Gắp đủ tiền trước khi hết giờ thì qua màn. Gắp liền 2 trứng cùng màu được thưởng. Trứng thối chạm vào là nổ. Gà mái đẻ thêm trứng.':'Kéo đủ tiền trước khi hết giờ thì qua màn. Vật càng nặng kéo càng chậm. Thùng TNT chạm vào là nổ.';
  const pad=d===2&&m?'Chung một điều khiển thì thuyền tự chạy. Tay cầm: cần trái lái, A thả móc, X, Y, B bắn, ném. Nối tay cầm trước khi vào màn. ':'';
- return pad+['Kéo đủ tiền trước khi hết giờ thì qua màn. Kéo liền 2 ngọc cùng màu được thưởng. Màn thứ 5 mỗi vùng có trùm: thả móc trúng nhiều lần để hạ.','Hai đội chung tiền, cùng kéo đủ mục tiêu để qua màn. Màn thứ 5 mỗi vùng có trùm.','Hết giờ đội nào nhiều tiền hơn thắng hiệp, thắng 3 hiệp là vô địch. Móc trống mà ném thuốc nổ thì phá món đối thủ đang kéo.'][m]+' Chỉ lái được khi móc đã thu về.'}
+ return pad+['Kéo đủ tiền trước khi hết giờ thì qua màn. Kéo liền 2 ngọc cùng màu được thưởng. Mỗi vùng 10 màn: màn 5 có trùm, màn 10 có nhiệm vụ. Vớt đồng hồ được thêm 10 giây.','Hai đội chung tiền, cùng kéo đủ mục tiêu để qua màn. Màn 5 mỗi vùng có trùm, màn 10 có nhiệm vụ.','Hết giờ đội nào nhiều tiền hơn thắng hiệp, thắng 3 hiệp là vô địch. Móc trống mà ném thuốc nổ thì phá món đối thủ đang kéo.'][m]+' Chỉ lái được khi móc đã thu về.'}
 function helpCard(focus){
  const two=sea&&hdMode,tab=(k,L,v)=>`<div class="tabs" role="group" aria-label="${k==='d'?'Thiết bị':'Chế độ chơi'}">${L.map((t,i)=>`<button data-h="${k}${i}" aria-pressed="${i===v}">${t}</button>`).join('')}</div>`;
  card(`<h2>Hướng dẫn</h2><div id="hd">${tab('d',HD_DEV,hdDev)}${sea?tab('m',HD_MODE,hdMode):''}<table>${two?`<tr><th></th><th>${team[0]}</th><th>${team[1]}</th></tr>`:''}${hdRows(hdDev,sea?hdMode:0).map(([a,...b])=>`<tr><th>${a}</th>${b.map(x=>`<td${two&&b.length<2?' colspan=2':''}>${x}</td>`).join('')}</tr>`).join('')}</table><p>${hdNote(hdDev,sea?hdMode:0)}</p></div>`,[[hdBack?.play?'Chơi tiếp':'Đóng',closeHelp,1]],'wide');
@@ -992,10 +1191,13 @@ function pause(){if(mode!=='play')return;mode='pause';
  card(`<h2>Tạm dừng</h2><p>${vs()?'Hiệp '+g.round:'Màn '+g.level}, còn ${Math.ceil(g.time)} giây${TV?`<br><small>Game vẽ ${cv.width} × ${cv.height}, TV cấp ${Math.round(innerWidth*devicePixelRatio)} × ${Math.round(innerHeight*devicePixelRatio)}</small>`:''}</p>`,[['Chơi tiếp',play,1],[muted?'Bật âm thanh':'Tắt âm thanh',()=>{muted=!muted;store.set('muted',muted);mode='play';pause()}],...(TV?[[`Độ nét: ${tvq.m==='auto'?'tự động':tvq.m}`,()=>{nextQ();mode='play';pause()}]]:[]),['Hướng dẫn',openHelp],['Về màn hình đầu',menu]])}
 const faces=[];
 function menu(){
- mode='menu';duo=sea?cfg.ng:0;nap();if(sea)setZone(cfg.zone);newPlayers();g={sea,egg,two:duo,diff:0,level:1,money:0,dyn:0,buff:{},goal:650,time:60,items:[],ink:[],shots:[]};g.items=build(sea&&cfg.zone?2:1);g.items.forEach(place);resetHook();
+ fixSave(); mode='menu';duo=sea?cfg.ng:0;nap();if(sea)setZone(cfg.zone);newPlayers();g={sea,egg,two:duo,diff:0,level:1,money:0,dyn:0,buff:{},goal:650,time:60,items:[],ink:[],shots:[]};g.items=build(sea&&cfg.zone?2:1);g.items.forEach(place);resetHook();
  const on=!vs()&&save&&(save.level>1||save.money>0),opt=(k,t,v)=>`<button data-o="${k}">${t}<b>${v}</b></button>`;
- card(`<h1>${sea?'Săn kho báu':egg?'Săn trứng vàng':'Đào vàng'}</h1><p>${TV?(sea?'Trái, phải: lái thuyền. OK: thả móc. Lên: bắn, ném thuốc nổ, dùng đồ nghề. Quay lại: tạm dừng.':egg?'OK: thả cần hút. Lên: ném thuốc nổ. Quay lại: tạm dừng.':'OK: thả móc. Lên: ném thuốc nổ. Quay lại: tạm dừng.'):sea?'Giữ mũi tên để lái, chạm nước để thả móc. Kéo liền 2 ngọc cùng màu được thưởng.':egg?'Chạm màn hình để thả cần hút. Gắp liền 2 trứng cùng màu được thưởng, tránh trứng thối.':'Chạm màn hình để thả móc. Kéo đủ tiền trước khi hết giờ.'}${best?` Kỷ lục: $${best}`:''} <small>Bản 2612-0015</small></p><div id="who" ${sea?'hidden':''} role="group" aria-label="Chọn người quay tời">${FAM.map((p,i)=>`<button data-w="${i}" aria-pressed="${i===who}"><img src="${faces[i]=faces[i]||snap([i])}" alt="">${p.name}</button>`).join('')}</div>${sea?`<div id="opts" class="two" role="group" aria-label="Tùy chọn">${opt('ng','Người chơi',['Một người','Hai người cùng chơi','Hai người đối kháng'][cfg.ng])}${opt('zone','Vùng biển',ZONES[cfg.zone].name)}</div>`:''}`,[...(on?[[`Chơi tiếp màn ${save.level}`,()=>begin(save.level,save.money,save.dyn,save.buff||{},save.diff||0),1]]:[]),[on?'Chơi mới':'Chơi',newGame,!on],...(TV?[['Hướng dẫn',openHelp]]:[])],'start')}
+ card(`<h1>${sea?'Săn kho báu':egg?'Săn trứng vàng':'Đào vàng'}</h1><p>${TV?(sea?'Trái, phải: lái thuyền. OK: thả móc. Lên: bắn, ném thuốc nổ, dùng đồ nghề. Quay lại: tạm dừng.':egg?'OK: thả cần hút. Lên: ném thuốc nổ. Quay lại: tạm dừng.':'OK: thả móc. Lên: ném thuốc nổ. Quay lại: tạm dừng.'):sea?'Giữ mũi tên để lái, chạm nước để thả móc. Kéo liền 2 ngọc cùng màu được thưởng.':egg?'Chạm màn hình để thả cần hút. Gắp liền 2 trứng cùng màu được thưởng, tránh trứng thối.':'Chạm màn hình để thả móc. Kéo đủ tiền trước khi hết giờ.'}${best?` Kỷ lục: $${best}`:''} <small>Bản 2612-0935</small></p><div id="who" ${sea?'hidden':''} role="group" aria-label="Chọn người quay tời">${FAM.map((p,i)=>`<button data-w="${i}" aria-pressed="${i===who}"><img src="${faces[i]=faces[i]||snap([i])}" alt="">${p.name}</button>`).join('')}</div>${sea?`<div id="opts" class="two" role="group" aria-label="Tùy chọn">${opt('ng','Người chơi',['Một người','Hai người cùng chơi','Hai người đối kháng'][cfg.ng])}${opt('zone','Vùng biển',ZONES[cfg.zone].name)}</div>`:''}`,[...(on?[[`Chơi tiếp màn ${save.level}`,()=>begin(save.level,save.money,save.dyn,save.buff||{},save.diff||0,save.ex),1]]:[]),[on?'Chơi mới':'Chơi',newGame,!on],...(TV?[['Hướng dẫn',openHelp]]:[])],'start')}
 
+// bản lưu của bản cũ (mỗi vùng 5 màn): giữ nguyên vùng và số tiền dư, chuyển sang thang mới
+function fixSave(){if(!sea||!save||save.per===PER||!(save.level>=1))return;const n=save.level,to=((n-1)/5|0)*PER+(n-1)%5+1,d=save.diff||0,k=cfg.ng===1?1.6:1,q=duo;duo=cfg.ng===1?1:0;
+ const was=n>1?goalOf(n-1)*[1,1.15,1.3,1.5][d]*k:0;save={...save,level:to,money:Math.round((to>1?goalFor(to-1,d):0)+Math.max(0,save.money-was)),ex:0,per:PER};duo=q;store.set(sk('save'),save)}
 /* ---------- Giao diện ---------- */
 $('card').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){wake();setWorld(+b.dataset.v)}});
 $('card').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;who=+b.dataset.w;store.set('who',who);wake();sfx.grab();$('who').querySelectorAll('button').forEach((x,i)=>x.setAttribute('aria-pressed',i===who))});
@@ -1017,10 +1219,10 @@ for(const q of['A','B']){$('tools'+q).innerHTML=TOOL.map(([k,,t,a])=>`<button cl
  for(const[k,f]of TOOL){const b=$('tools'+q).querySelector(`[data-t=${k}]`);b.addEventListener('pointerdown',e=>{e.preventDefault();wake();as(owner(q),f)});b.addEventListener('click',e=>{if(!e.detail)as(owner(q),f)})}}
 const hotBtn=()=>{for(const q of['A','B']){const o=owner(q);$('tools'+q).querySelector('.boom').classList.toggle('hot',!!pl[o].hook.it||duo===2&&!!pl[1-o].hook.it)}};
 function sync(){
- const on=mode==='play',R=document.documentElement;R.classList.toggle('duo',!!duo);$('left').hidden=!on;$('helpTop').hidden=!['menu','ready','pause'].includes(mode);$('right').hidden=!on;$('steer').hidden=!(on&&sea);$('steer2').hidden=!(on&&sea&&duo);if(TV&&on&&!history.state)history.pushState({choi:1},'');if(!on||!sea){steer(0);steer(0,1)}if(!g)return;
- for(const q of['A','B']){const p=pl[owner(q)],n=vs()?p.dyn:g.dyn,show=q==='A'||duo,b=k=>$('tools'+q).querySelector(`[data-t=${k}]`);b('gun').hidden=!(show&&sea&&g.pir);b('boom').hidden=!(show&&n);b('boom').querySelector('span').textContent=n;for(const k of['vac','can'])b(k).hidden=!(show&&sea&&!vs()&&g.buff[k])}
- $('next').hidden=vs()||g.money<g.goal||!!g.boss;hotBtn()}
-$('pause').onclick=pause;for(const i of['helpIn','helpTop'])$(i).onclick=()=>{wake();openHelp()};$('next').onclick=()=>{if(mode==='play'&&g.money>=g.goal&&!g.boss)finish()};
+ const on=mode==='play',R=document.documentElement;R.classList.toggle('duo',!!duo);if(sync.d!==duo){sync.d=duo;hudPos()}$('left').hidden=!on;$('helpTop').hidden=!['menu','ready','pause'].includes(mode);$('right').hidden=!on;$('steer').hidden=!(on&&sea);$('steer2').hidden=!(on&&sea&&duo);if(TV&&on&&!history.state)history.pushState({choi:1},'');if(!on||!sea){steer(0);steer(0,1)}if(!g)return;
+ for(const q of['A','B']){const p=pl[owner(q)],n=vs()?p.dyn:g.dyn,show=q==='A'||duo,b=k=>$('tools'+q).querySelector(`[data-t=${k}]`);b('gun').hidden=!(show&&sea&&g.pir);b('boom').hidden=!(show&&n);b('boom').querySelector('span').textContent=n;for(const k of['vac','can'])b(k).hidden=!(show&&sea&&!vs()&&g.buff[k]&&(!duo||(k==='vac')===(q==='B')&&!g.pir))}
+ $('next').hidden=vs()||g.money<g.goal||!!g.boss||!!g.mis&&g.got<g.mis.need||!on;$('pause').hidden=!on;few();hotBtn()}
+$('pause').onclick=pause;$('helpTop').onclick=()=>{wake();openHelp()};$('next').onclick=()=>{if(mode==='play'&&g.money>=g.goal&&!g.boss&&!(g.mis&&g.got<g.mis.need))finish()};
 // phản hồi ngay lúc chạm, không đợi nhấc ngón tay; click chỉ còn cho bàn phím
 for(const[i,k,n]of[['goL',-1,0],['goR',1,0],['goL2',-1,1],['goR2',1,1]]){const b=$(i),off=()=>{if(pl[n].boat.key===k)steer(0,n)};b.addEventListener('pointerdown',e=>{e.preventDefault();wake();steer(k,n);try{b.setPointerCapture(e.pointerId)}catch{}});for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,off)}
 for(const i of['cv','steer','steer2','toolsA','toolsB'])$(i).addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
